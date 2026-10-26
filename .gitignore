@@ -1,0 +1,32 @@
+
+
+
+# ==========================================
+# FRONTEND (Pasta: frontend)
+# ==========================================
+
+# Ignora a pasta de dependências do Node (MUITO PESADA)
+**/node_modules/
+
+# Ignora as pastas de build/produção do React
+**/dist/
+**/build/
+**/.next/
+
+# Ignora logs de erro do npm
+**/npm-debug.log*
+**/yarn-error.log*
+**/.pnpm-debug.log*
+
+# Ignora arquivos de configuração local do front
+**/.env.local
+**/.env.development.local
+**/.env.test.local
+**/.env.production.local
+
+
+# ==========================================
+# SISTEMA OPERACIONAL
+# ==========================================
+.DS_Store
+Thumbs.db

@@ -1,0 +1,20 @@
+# ==========================================
+# BACKEND (Pasta: api)
+# ==========================================
+
+# Ignora o ambiente virtual do Python
+.venv
+.env
+
+# Ignora arquivos compilados do Python
+**/__pycache__/
+**/*.py[cod]
+**/*$py.class
+
+# Ignora o banco de dados local de testes (SQLite)
+# Nota: Só comente a linha abaixo se você REALMENTE quiser subir o banco com dados de teste
+**/db.sqlite3
+
+# Ignora arquivos de configuração local e chaves secretas
+**/.env
+**/local_settings.py
