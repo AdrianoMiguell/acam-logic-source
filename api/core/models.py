@@ -25,8 +25,30 @@ class Parceiro(models.Model):
 
 class Beneficio(models.Model):
     parceiro = models.ForeignKey(Parceiro, on_delete=models.CASCADE, related_name='beneficios')
-    descricao = models.CharField(max_length=255)  # Ex: "50% de desconto em consultas"
+    descricao = models.CharField(max_length=255)
     regras = models.TextField(blank=True, null=True)
 
     def __str__(self):
         return f"{self.descricao} - {self.parceiro.nome_empresa}"
+
+
+# CÓDIGO NOVO 
+class Mensalidade(models.Model):
+    STATUS_PAGAMENTO_CHOICES = [
+        ('PENDENTE', 'Pendente'),
+        ('PAGO', 'Pago'),
+        ('ATRASADO', 'Atrasado'),
+    ]
+
+    socio = models.ForeignKey(Socio, on_delete=models.CASCADE, related_name='mensalidades')
+    mes_referencia = models.DateField(help_text="Primeiro dia do mês (ex: 2026-05-01)")
+    valor = models.DecimalField(max_digits=8, decimal_places=2, default=20.00)
+    status_pagamento = models.CharField(max_length=10, choices=STATUS_PAGAMENTO_CHOICES, default='PENDENTE')
+    data_pagamento = models.DateField(blank=True, null=True)
+
+    class Meta:
+        ordering = ['-mes_referencia']
+        unique_together = ('socio', 'mes_referencia')
+
+    def __str__(self):
+        return f"{self.socio.nome} - {self.mes_referencia.strftime('%m/%Y')} ({self.status_pagamento})"
