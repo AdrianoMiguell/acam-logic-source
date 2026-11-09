@@ -3,11 +3,25 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from .models import Socio, Parceiro, Beneficio
 from .serializers import SocioSerializer, ParceiroSerializer, BeneficioSerializer
+from rest_framework.filters import SearchFilter, OrderingFilter
+from django_filters.rest_framework import DjangoFilterBackend
 
 # CRUDs Padrão
 class SocioViewSet(viewsets.ModelViewSet):
     queryset = Socio.objects.all()
     serializer_class = SocioSerializer
+
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
+    
+    # Substitua pelos nomes exatos dos campos que existem no model Socio.
+    # Exemplo (ajuste conforme os nomes reais no seu models.py):
+    filterset_fields = ['status'] # ou o nome correto do campo de categoria/ativo
+    
+    # Campos de busca que realmente existem no model Socio (ex: nome, cpf, email)
+    search_fields = ['nome', 'email']
+    
+    # Campos para ordenação que existem no model Socio (ex: data_cadastro, nome)
+    ordering_fields = ['data_cadastro', 'nome']
 
 class ParceiroViewSet(viewsets.ModelViewSet):
     queryset = Parceiro.objects.all()
