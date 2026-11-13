@@ -1,17 +1,16 @@
 import { createBrowserRouter } from "react-router";
-import App from "./App";
-import { Dashboard } from "./admin/pages/Dashboard";
+import { Dashboard } from "./pages/admin/Dashboard";
+import Home from "./Home";
 
 export const router = createBrowserRouter([
   {
     path: "/",
-    element: <App />,
+    element: <Home />,
   },
   {
     path: "/dashboard",
     element: <Dashboard />,
     loader: async () => {
-      // Seus dados ou lógica de carregamento aqui
       return null;
     },
   },
