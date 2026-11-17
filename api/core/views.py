@@ -1,6 +1,7 @@
 from rest_framework import viewsets, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from .models import Socio, Parceiro, Beneficio
 from .serializers import SocioSerializer, ParceiroSerializer, BeneficioSerializer
 from rest_framework.filters import SearchFilter, OrderingFilter
@@ -33,6 +34,8 @@ class BeneficioViewSet(viewsets.ModelViewSet):
 
 # Endpoint Customizado para o Dashboard de Apresentação
 class DashboardAssociacaoView(APIView):
+    permission_classes = [AllowAny]
+
     def get(self, request, format=None):
         # 1. Quantidade de Sócios
         total_socios = Socio.objects.count()

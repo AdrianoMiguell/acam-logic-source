@@ -1,8 +1,8 @@
-import React from "react";
 import { Link } from "react-router";
-import { Users } from "lucide-react";
+import { Users, LogIn, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SheetCustom, type NavLinkItem } from "@/components/SheetCustom";
+import type { NavLinkItem } from "@/components/SheetCustom";
+import { useAuth } from "@/contexts/AuthContext";
 
 export const navLinks: NavLinkItem[] = [
   { label: "Início", href: "#inicio" },
@@ -12,14 +12,7 @@ export const navLinks: NavLinkItem[] = [
 ];
 
 export function Navbar() {
-  const scrollTo = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
-    const id = href.replace("#", "");
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  const { isAuthenticated, usuario } = useAuth();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 shadow-xs">
@@ -50,23 +43,35 @@ export function Navbar() {
 
         {/* Lado Direito: Ações Desktop e Menu Mobile via SheetCustom */}
         <div className="flex items-center gap-3">
-          <Link to="/dashboard">
-            <Button variant="outline" size="sm" className="inline-flex border-gray-200">
-              Painel Admin
-            </Button>
-          </Link>
-
-          <Button
-            variant="default"
-            size="sm"
-            className="inline-flex"
-            onClick={() => {
-              // const el = document.getElementById("contato");
-              // el?.scrollIntoView({ behavior: "smooth" });
-            }}
-          >
-            Associe-se
-          </Button>
+          {isAuthenticated ? (
+            <>
+              {usuario?.perfil === 'ADMIN' && (
+                <Link to="/dashboard">
+                  <Button variant="outline" size="sm" className="inline-flex border-gray-200">
+                    <LayoutDashboard className="w-4 h-4 mr-1.5" /> Painel Admin
+                  </Button>
+                </Link>
+              )}
+              <Link to="/portal">
+                <Button variant="default" size="sm" className="inline-flex">
+                  Meu Portal
+                </Button>
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link to="/login">
+                <Button variant="outline" size="sm" className="inline-flex border-gray-200">
+                  <LogIn className="w-4 h-4 mr-1.5" /> Entrar
+                </Button>
+              </Link>
+              <Link to="/cadastro">
+                <Button variant="default" size="sm" className="inline-flex">
+                  Associe-se
+                </Button>
+              </Link>
+            </>
+          )}
 
           {/* Comunicação direta com o SheetCustom para navegação mobile */}
           {/* <SheetCustom links={navLinks} /> */}

@@ -220,9 +220,9 @@ function Home() {
       <Navbar />
       <main>
         <HeroSection />
-        {/* <SobreSection /> */}
-        {/* <ServicosSection /> */}
-        {/* <ContatoSection /> */}
+        <SobreSection />
+        <ServicosSection />
+        <ContatoSection />
       </main>
       <Footer />
     </>

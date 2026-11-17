@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import AbstractUser
 
 class Socio(models.Model):
     STATUS_CHOICES = [
@@ -52,3 +53,22 @@ class Mensalidade(models.Model):
 
     def __str__(self):
         return f"{self.socio.nome} - {self.mes_referencia.strftime('%m/%Y')} ({self.status_pagamento})"
+
+
+class UsuarioCustom(AbstractUser):
+    PERFIL_CHOICES = [
+        ('ADMIN', 'Administrador'),
+        ('SOCIO', 'Sócio'),
+    ]
+    perfil = models.CharField(max_length=10, choices=PERFIL_CHOICES, default='SOCIO')
+    socio = models.OneToOneField(
+        Socio,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='usuario',
+        help_text='Vínculo opcional com o sócio correspondente'
+    )
+
+    def __str__(self):
+        return f"{self.username} ({self.get_perfil_display()})"

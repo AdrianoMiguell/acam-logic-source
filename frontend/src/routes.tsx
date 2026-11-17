@@ -1,17 +1,38 @@
-import { createBrowserRouter } from "react-router";
-import { Dashboard } from "./pages/admin/Dashboard";
-import Home from "./Home";
+import { createBrowserRouter } from 'react-router';
+import { Dashboard } from './pages/admin/Dashboard';
+import Home from './Home';
+import { Login } from './pages/Login';
+import { Cadastro } from './pages/Cadastro';
+import { PortalSocio } from './pages/portal/PortalSocio';
+import { RotaProtegida } from './components/RotaProtegida';
 
 export const router = createBrowserRouter([
   {
-    path: "/",
+    path: '/',
     element: <Home />,
   },
   {
-    path: "/dashboard",
-    element: <Dashboard />,
-    loader: async () => {
-      return null;
-    },
+    path: '/login',
+    element: <Login />,
+  },
+  {
+    path: '/cadastro',
+    element: <Cadastro />,
+  },
+  {
+    path: '/portal',
+    element: (
+      <RotaProtegida>
+        <PortalSocio />
+      </RotaProtegida>
+    ),
+  },
+  {
+    path: '/dashboard',
+    element: (
+      <RotaProtegida apenasAdmin={true}>
+        <Dashboard />
+      </RotaProtegida>
+    ),
   },
 ]);
