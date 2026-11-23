@@ -2,8 +2,8 @@ from rest_framework import viewsets, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
-from .models import Socio, Parceiro, Beneficio
-from .serializers import SocioSerializer, ParceiroSerializer, BeneficioSerializer
+from .models import Socio, Parceiro, Beneficio, Mensalidade
+from .serializers import SocioSerializer, ParceiroSerializer, BeneficioSerializer, MensalidadeSerializer
 from rest_framework.filters import SearchFilter, OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend
 
@@ -13,24 +13,26 @@ class SocioViewSet(viewsets.ModelViewSet):
     serializer_class = SocioSerializer
 
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
-    
-    # Substitua pelos nomes exatos dos campos que existem no model Socio.
-    # Exemplo (ajuste conforme os nomes reais no seu models.py):
-    filterset_fields = ['status'] # ou o nome correto do campo de categoria/ativo
-    
-    # Campos de busca que realmente existem no model Socio (ex: nome, cpf, email)
-    search_fields = ['nome', 'email']
-    
-    # Campos para ordenação que existem no model Socio (ex: data_cadastro, nome)
+    filterset_fields = ['status']
+    search_fields = ['nome', 'email', 'cpf']
     ordering_fields = ['data_cadastro', 'nome']
 
 class ParceiroViewSet(viewsets.ModelViewSet):
     queryset = Parceiro.objects.all()
     serializer_class = ParceiroSerializer
+    search_fields = ['nome_empresa', 'ramo_atividade']
 
 class BeneficioViewSet(viewsets.ModelViewSet):
     queryset = Beneficio.objects.all()
     serializer_class = BeneficioSerializer
+    filterset_fields = ['parceiro']
+
+class MensalidadeViewSet(viewsets.ModelViewSet):
+    queryset = Mensalidade.objects.all()
+    serializer_class = MensalidadeSerializer
+    filterset_fields = ['status_pagamento', 'socio']
+    ordering_fields = ['mes_referencia', 'status_pagamento']
+
 
 # Endpoint Customizado para o Dashboard de Apresentação
 class DashboardAssociacaoView(APIView):

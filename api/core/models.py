@@ -56,6 +56,15 @@ class Mensalidade(models.Model):
 
 
 class UsuarioCustom(AbstractUser):
+    first_name = None
+    last_name = None
+    
+    email = models.EmailField('E-mail', unique=True)
+    username = models.CharField('Nome completo', max_length=150)
+
+    USERNAME_FIELD = 'email'
+    REQUIRED_FIELDS = ['username']
+    
     PERFIL_CHOICES = [
         ('ADMIN', 'Administrador'),
         ('SOCIO', 'Sócio'),
@@ -69,6 +78,6 @@ class UsuarioCustom(AbstractUser):
         related_name='usuario',
         help_text='Vínculo opcional com o sócio correspondente'
     )
-
+    
     def __str__(self):
-        return f"{self.username} ({self.get_perfil_display()})"
+        return f"{self.username} ({self.email})"

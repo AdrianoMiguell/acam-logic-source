@@ -5,8 +5,7 @@ interface Usuario {
   id: number;
   username: string;
   email: string;
-  first_name: string;
-  last_name: string;
+  name: string;
   perfil: 'ADMIN' | 'SOCIO';
   socio_id: number | null;
 }
@@ -14,7 +13,7 @@ interface Usuario {
 interface AuthContextData {
   usuario: Usuario | null;
   isLoading: boolean;
-  login: (username: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   isAuthenticated: boolean;
 }
@@ -42,8 +41,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  async function login(username: string, password: string) {
-    const { data } = await api.post('auth/login/', { username, password });
+  async function login(email: string, password: string) {
+    const { data } = await api.post('auth/login/', { email, password });
     localStorage.setItem('@acam:token', data.access);
     localStorage.setItem('@acam:refresh', data.refresh);
     api.defaults.headers.common['Authorization'] = `Bearer ${data.access}`;

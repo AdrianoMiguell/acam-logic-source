@@ -10,9 +10,18 @@ admin.site.register(Mensalidade)
 @admin.register(UsuarioCustom)
 class UsuarioCustomAdmin(UserAdmin):
     list_display = ['username', 'email', 'perfil', 'is_staff', 'is_active']
-    fieldsets = UserAdmin.fieldsets + (
+    search_fields = ['username', 'email']
+    fieldsets = (
+        (None, {'fields': ('email', 'password')}),
+        ('Informações Pessoais', {'fields': ('username',)}),
+        ('Permissões', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
+        ('Datas Importantes', {'fields': ('last_login', 'date_joined')}),
         ('Perfil ACAM', {'fields': ('perfil', 'socio')}),
     )
-    add_fieldsets = UserAdmin.add_fieldsets + (
-        ('Perfil ACAM', {'fields': ('perfil', 'socio')}),
+    add_fieldsets = (
+        (None, {
+            'classes': ('wide',),
+            'fields': ('username', 'email', 'password', 'perfil', 'socio'),
+        }),
     )
+

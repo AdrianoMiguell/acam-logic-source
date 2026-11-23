@@ -5,7 +5,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
-import { LogIn, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 
 export function Login() {
   const { login } = useAuth();
@@ -31,21 +31,23 @@ export function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--code-bg)] px-4">
+    <div className="min-h-screen flex items-center justify-center bg-surface px-4">
       <div className="w-full max-w-md space-y-6">
         {/* Logo / cabeçalho */}
-        <div className="text-center space-y-1">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[var(--accent-bg)] mb-2">
-            <LogIn className="w-7 h-7 text-[var(--accent)]" />
-          </div>
-          <h1 className="text-2xl font-bold text-[var(--text-h)]">Entrar na ACAM</h1>
-          <p className="text-sm text-[var(--text)]">Acesso para sócios e administradores</p>
+        <div className="text-center space-y-2">
+          <img
+            src="/images/logo_acam.png"
+            alt="Logo ACAM"
+            className="w-20 h-20 object-contain mx-auto drop-shadow-sm"
+          />
+          <h1 className="text-2xl font-bold text-ink">Entrar na ACAM</h1>
+          <p className="text-sm text-muted">Acesso para sócios e administradores</p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Acesse sua conta</CardTitle>
-            <CardDescription>Informe suas credenciais para continuar</CardDescription>
+            <CardTitle className="text-lg text-ink">Acesse sua conta</CardTitle>
+            <CardDescription className="text-muted">Informe suas credenciais para continuar</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -83,29 +85,29 @@ export function Login() {
                   <button
                     type="button"
                     onClick={() => setShowPass(s => !s)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text)] hover:text-[var(--accent)]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-brand"
                   >
                     {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
 
-              <Button type="submit" className="w-full" disabled={loading}>
+              <Button type="submit" className="w-full bg-brand text-white hover:bg-brand/80" disabled={loading}>
                 {loading ? 'Entrando...' : 'Entrar'}
               </Button>
             </form>
 
-            <p className="mt-5 text-center text-sm text-[var(--text)]">
+            <p className="mt-5 text-center text-sm text-muted">
               Não tem conta?{' '}
-              <Link to="/cadastro" className="text-[var(--accent)] hover:underline font-medium">
+              <Link to="/cadastro" className="text-brand hover:underline font-medium">
                 Cadastre-se
               </Link>
             </p>
           </CardContent>
         </Card>
 
-        <p className="text-center text-xs text-[var(--text)]">
-          <Link to="/" className="hover:underline">← Voltar ao site</Link>
+        <p className="text-center text-xs text-muted">
+          <Link to="/" className="hover:underline hover:text-brand">← Voltar ao site</Link>
         </p>
       </div>
     </div>

@@ -1,22 +1,25 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+*{
+  box-sizing: border-box;
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --text: #5A6476;        /* muted */
+  --text-h: #0F1A2B;      /* ink */
+  --bg: #ffffff;
+  --border: #DDE3EC;
+  --code-bg: #F5F3EE;     /* surface */
+  --accent: #1B4E8B;      /* brand */
+  --accent-bg: rgba(27, 78, 139, 0.08);
+  --accent-border: rgba(27, 78, 139, 0.3);
+  --social-bg: rgba(245, 243, 238, 0.5);
+  --shadow: rgba(27, 78, 139, 0.1) 0 10px 15px -3px, rgba(27, 78, 139, 0.05) 0 4px 6px -2px;
 
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -38,50 +41,11 @@ html {
 }
 
 #root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
+  width: 100%;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.8px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-
-p {
-  margin: 0;
 }
 
 code,
@@ -98,3 +62,34 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* ============================================================
+   ACAM Brand Utility Classes
+   ============================================================ */
+
+/* Text colors */
+.text-brand { color: #1B4E8B; }
+.text-forest { color: #2D6E3E; }
+.text-gold { color: #D4A017; }
+.text-ink { color: #0F1A2B; }
+.text-muted { color: #5A6476; }
+
+/* Background colors */
+.bg-brand { background-color: #1B4E8B; }
+.bg-brand-light { background-color: rgba(27, 78, 139, 0.08); }
+.bg-brand-soft { background-color: rgba(27, 78, 139, 0.15); }
+.bg-forest { background-color: #2D6E3E; }
+.bg-gold { background-color: #D4A017; }
+.bg-surface { background-color: #F5F3EE; }
+
+/* Border colors */
+.border-brand { border-color: #1B4E8B; }
+.border-brand-light { border-color: rgba(27, 78, 139, 0.3); }
+.border-gold { border-color: #D4A017; }
+
+/* Hover variants */
+.hover\:bg-brand:hover { background-color: #1B4E8B; }
+.hover\:bg-brand\/80:hover { background-color: rgba(27, 78, 139, 0.8); }
+.hover\:bg-brand-light:hover { background-color: rgba(27, 78, 139, 0.08); }
+.hover\:text-brand:hover { color: #1B4E8B; }
+.hover\:text-gold:hover { color: #D4A017; }

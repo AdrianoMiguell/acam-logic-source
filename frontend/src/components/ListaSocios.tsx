@@ -1,88 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import api from "../services/api";
 import type { Socio } from "../types/socio";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Users, UserPlus, Search, Trash2, CheckCircle2, AlertCircle, RefreshCw, Phone, Mail } from "lucide-react";
 
-/* =====================================================================
-   ESTILOS (quando for separar: mova para ListaSocios.css e importe)
-   ===================================================================== */
-const estilos = `
-.socios {
-  --bg: #f4f5f2; --superficie: #fff; --texto: #1d2a2c; --texto-suave: #5d6b6e;
-  --borda: #dde2de; --primaria: #1f5f66; --primaria-hover: #174a50;
-  --ativo: #2e7d4f; --pendente: #a86a00; --inativo: #6b7478; --perigo: #b3261e;
-  min-height: 100vh; background: var(--bg); color: var(--texto);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  padding: 32px clamp(16px, 4vw, 48px) 64px; max-width: 1280px; margin: 0 auto;
-}
-.socios *, .socios *::before, .socios *::after { box-sizing: border-box; }
-.socios__cabecalho h1 { margin: 0 0 4px; font-size: 1.75rem; line-height: 1.2; }
-.socios__cabecalho p { margin: 0; color: var(--texto-suave); }
-
-.resumo { display: grid; grid-template-columns: repeat(4, 1fr); margin: 24px 0;
-  background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px; }
-.resumo__item { padding: 16px 20px; border-left: 1px solid var(--borda); }
-.resumo__item:first-child { border-left: 0; }
-.resumo dt { font-size: .85rem; color: var(--texto-suave); margin: 0 0 4px; }
-.resumo dd { margin: 0; font-size: 1.75rem; font-weight: 650; }
-.resumo .ativo { color: var(--ativo); }
-.resumo .pendente { color: var(--pendente); }
-.resumo .inativo { color: var(--inativo); }
-
-.socios__layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; align-items: start; }
-.painel { background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px; padding: 20px; }
-.painel--form { position: sticky; top: 16px; }
-.painel h2 { margin: 0 0 16px; font-size: 1.05rem; }
-.painel__topo { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;
-  align-items: center; margin-bottom: 16px; }
-.painel__topo h2 { margin: 0; }
-
-.form { display: flex; flex-direction: column; gap: 14px; }
-.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.field label { font-size: .85rem; color: var(--texto-suave); }
-.socios input, .socios select { font: inherit; padding: 9px 10px; width: 100%;
-  border: 1px solid var(--borda); border-radius: 6px; background: #fff; color: var(--texto); }
-.socios input:focus-visible, .socios select:focus-visible, .socios button:focus-visible {
-  outline: 2px solid var(--primaria); outline-offset: 1px; }
-.busca { max-width: 280px; }
-
-.btn { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid transparent; padding: 10px 14px; }
-.btn--primary { background: var(--primaria); color: #fff; font-weight: 600; }
-.btn--primary:hover:not(:disabled) { background: var(--primaria-hover); }
-.btn:disabled { opacity: .6; cursor: not-allowed; }
-.btn--perigo { background: transparent; color: var(--perigo); border-color: var(--borda);
-  padding: 6px 10px; font-size: .85rem; }
-.btn--perigo:hover { background: #fdeceb; border-color: var(--perigo); }
-
-.tabela-wrap { overflow-x: auto; }
-.tabela { width: 100%; border-collapse: collapse; text-align: left; font-size: .92rem; }
-.tabela th { font-weight: 600; font-size: .82rem; color: var(--texto-suave);
-  padding: 8px 12px; border-bottom: 1px solid var(--borda); white-space: nowrap; }
-.tabela td { padding: 12px; border-bottom: 1px solid var(--borda); vertical-align: middle; }
-.tabela tbody tr:last-child td { border-bottom: 0; }
-.tabela tbody tr:hover { background: #f8f9f7; }
-.tabela__sub { display: block; color: var(--texto-suave); font-size: .82rem; }
-.tabela__acoes { text-align: right; white-space: nowrap; }
-.vazio { color: var(--texto-suave); padding: 24px 0; margin: 0; }
-
-.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8rem;
-  font-weight: 600; background: #eceeed; color: var(--inativo); }
-.badge--ativo { background: #e3f3ea; color: var(--ativo); }
-.badge--pendente { background: #fbefd9; color: var(--pendente); }
-.badge--inativo { background: #eceeed; color: var(--inativo); }
-
-@media (max-width: 960px) {
-  .socios__layout { grid-template-columns: 1fr; }
-  .painel--form { position: static; }
-  .resumo { grid-template-columns: repeat(2, 1fr); }
-  .resumo__item:nth-child(3) { border-left: 0; }
-  .resumo__item:nth-child(n+3) { border-top: 1px solid var(--borda); }
-}
-`;
-
-/* =====================================================================
-   UTILITÁRIO (utils/formatarData.ts)
-   ===================================================================== */
 function formatarData(dataStr?: string | null) {
   if (!dataStr) return "-";
   const partes = dataStr.split("T")[0].split("-");
@@ -90,292 +14,407 @@ function formatarData(dataStr?: string | null) {
   return dataStr;
 }
 
-/* =====================================================================
-   COMPONENTE: StatusBadge
-   ===================================================================== */
-const ROTULOS: Record<string, string> = {
-  ATIVO: "Ativo",
-  INATIVO: "Inativo",
-  PENDENTE: "Pendente",
-};
+export function ListaSocios() {
+  const [socios, setSocios] = useState<Socio[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [busca, setBusca] = useState("");
+  const [statusFiltro, setStatusFiltro] = useState<string>("TODOS");
+  const [salvando, setSalvando] = useState(false);
+  const [mensagem, setMensagem] = useState<{ tipo: "sucesso" | "erro"; texto: string } | null>(null);
 
-function StatusBadge({ status }: { status: string }) {
-  return (
-    <span className={`badge badge--${status.toLowerCase()}`}>
-      {ROTULOS[status] ?? status}
-    </span>
-  );
-}
-
-/* =====================================================================
-   COMPONENTE: SociosResumo (faixa com os totais)
-   ===================================================================== */
-function SociosResumo({ socios }: { socios: Socio[] }) {
-  const contar = (s: string) => socios.filter((x) => x.status === s).length;
-
-  return (
-    <dl className="resumo">
-      <div className="resumo__item">
-        <dt>Total de sócios</dt>
-        <dd>{socios.length}</dd>
-      </div>
-      <div className="resumo__item">
-        <dt>Ativos</dt>
-        <dd className="ativo">{contar("ATIVO")}</dd>
-      </div>
-      <div className="resumo__item">
-        <dt>Pendentes</dt>
-        <dd className="pendente">{contar("PENDENTE")}</dd>
-      </div>
-      <div className="resumo__item">
-        <dt>Inativos</dt>
-        <dd className="inativo">{contar("INATIVO")}</dd>
-      </div>
-    </dl>
-  );
-}
-
-/* =====================================================================
-   COMPONENTE: SocioForm (formulário de cadastro)
-   ===================================================================== */
-interface NovoSocio {
-  nome: string;
-  email: string;
-  cpf: string;
-  telefone: string | null;
-  data_cadastro: string | null;
-  status: string;
-}
-
-function SocioForm({ onSubmit }: { onSubmit: (socio: NovoSocio) => Promise<void> }) {
+  // Form
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [cpf, setCpf] = useState("");
   const [telefone, setTelefone] = useState("");
-  const [dataCadastro, setDataCadastro] = useState("");
-  const [status, setStatus] = useState("ATIVO");
-  const [enviando, setEnviando] = useState(false);
+  const [statusSocio, setStatusSocio] = useState("ATIVO");
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setEnviando(true);
+  const carregarSocios = async () => {
+    setCarregando(true);
     try {
-      await onSubmit({
-        nome,
-        email,
-        cpf,
-        telefone: telefone.trim() !== "" ? telefone : null,
-        data_cadastro: dataCadastro || null,
-        status,
-      });
-      // só limpa se o envio deu certo
-      setNome("");
-      setEmail("");
-      setCpf("");
-      setTelefone("");
-      setDataCadastro("");
-      setStatus("ATIVO");
-    } catch {
-      // erro já é logado em criarSocio
+      const response = await api.get("socios/");
+      setSocios(response.data);
+    } catch (err) {
+      console.error("Erro ao carregar sócios:", err);
+      mostrarMensagem("erro", "Não foi possível carregar a lista de sócios.");
     } finally {
-      setEnviando(false);
+      setCarregando(false);
     }
   };
-
-  return (
-    <form className="form" onSubmit={handleSubmit}>
-      <div className="field">
-        <label htmlFor="nome">Nome completo</label>
-        <input id="nome" type="text" value={nome} required
-          onChange={(e) => setNome(e.target.value)} />
-      </div>
-
-      <div className="field">
-        <label htmlFor="email">E-mail</label>
-        <input id="email" type="email" value={email} required
-          onChange={(e) => setEmail(e.target.value)} />
-      </div>
-
-      <div className="field-row">
-        <div className="field">
-          <label htmlFor="cpf">CPF</label>
-          <input id="cpf" type="text" placeholder="000.000.000-00" value={cpf} required
-            onChange={(e) => setCpf(e.target.value)} />
-        </div>
-        <div className="field">
-          <label htmlFor="telefone">Telefone / WhatsApp</label>
-          <input id="telefone" type="text" value={telefone}
-            onChange={(e) => setTelefone(e.target.value)} />
-        </div>
-      </div>
-
-      <div className="field-row">
-        <div className="field">
-          <label htmlFor="data">Data de cadastro</label>
-          <input id="data" type="date" value={dataCadastro}
-            onChange={(e) => setDataCadastro(e.target.value)} />
-        </div>
-        <div className="field">
-          <label htmlFor="status">Status</label>
-          <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="ATIVO">Ativo</option>
-            <option value="INATIVO">Inativo</option>
-            <option value="PENDENTE">Pendente</option>
-          </select>
-        </div>
-      </div>
-
-      <button type="submit" className="btn btn--primary" disabled={enviando}>
-        {enviando ? "Salvando..." : "Cadastrar sócio"}
-      </button>
-    </form>
-  );
-}
-
-/* =====================================================================
-   COMPONENTE: SociosTable (tabela de listagem)
-   ===================================================================== */
-function SociosTable({
-  socios,
-  onDeletar,
-}: {
-  socios: Socio[];
-  onDeletar: (id: number) => void;
-}) {
-  if (socios.length === 0) {
-    return <p className="vazio">Nenhum sócio encontrado.</p>;
-  }
-
-  return (
-    <div className="tabela-wrap">
-      <table className="tabela">
-        <thead>
-          <tr>
-            <th>Sócio</th>
-            <th>CPF</th>
-            <th>Telefone</th>
-            <th>Cadastro</th>
-            <th>Status</th>
-            <th aria-label="Ações" />
-          </tr>
-        </thead>
-        <tbody>
-          {socios.map((socio) => (
-            <tr key={socio.id}>
-              <td>
-                <strong>{socio.nome}</strong>
-                <span className="tabela__sub">{socio.email}</span>
-              </td>
-              <td>{socio.cpf}</td>
-              <td>{socio.telefone || "-"}</td>
-              <td>{formatarData(socio.dataCadastro)}</td>
-              <td><StatusBadge status={socio.status} /></td>
-              <td className="tabela__acoes">
-                {socio.id && (
-                  <button
-                    className="btn btn--perigo"
-                    onClick={() => {
-                      if (window.confirm(`Excluir ${socio.nome}?`)) onDeletar(socio.id!);
-                    }}
-                  >
-                    Excluir
-                  </button>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-/* =====================================================================
-   COMPONENTE PRINCIPAL: ListaSocios (estado + chamadas à API)
-   ===================================================================== */
-export function ListaSocios() {
-  const [socios, setSocios] = useState<Socio[]>([]);
-  const [busca, setBusca] = useState("");
 
   useEffect(() => {
     carregarSocios();
   }, []);
 
-  // 1. LISTAR (GET)
-  const carregarSocios = async () => {
-    try {
-      const response = await api.get("socios/");
-      setSocios(response.data);
-    } catch (error) {
-      console.error("Erro ao buscar sócios: ", error);
-    }
+  const mostrarMensagem = (tipo: "sucesso" | "erro", texto: string) => {
+    setMensagem({ tipo, texto });
+    setTimeout(() => setMensagem(null), 3500);
   };
 
-  // 2. CRIAR (POST)
-  const criarSocio = async (novo: NovoSocio) => {
+  const criarSocio = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSalvando(true);
     try {
-      await api.post("socios/", novo);
+      await api.post("socios/", {
+        nome,
+        email: email || null,
+        cpf,
+        telefone,
+        status: statusSocio,
+      });
+      setNome("");
+      setEmail("");
+      setCpf("");
+      setTelefone("");
+      setStatusSocio("ATIVO");
+      mostrarMensagem("sucesso", "Sócio cadastrado com sucesso!");
       await carregarSocios();
-    } catch (error) {
-      console.error("Erro ao cadastrar sócio:", error);
-      throw error; // faz o formulário não limpar os campos
+    } catch (err: unknown) {
+      console.error("Erro ao cadastrar:", err);
+      mostrarMensagem("erro", "Erro ao cadastrar sócio. Verifique se o CPF já está em uso.");
+    } finally {
+      setSalvando(false);
     }
   };
 
-  // 3. EXCLUIR (DELETE)
-  const deletarSocio = async (id: number) => {
+  const deletarSocio = async (id: number, nomeSocio: string) => {
+    if (!window.confirm(`Deseja realmente remover o sócio "${nomeSocio}"?`)) return;
     try {
       await api.delete(`socios/${id}/`);
-      await carregarSocios();
-    } catch (error) {
-      console.error("Erro ao deletar sócio:", error);
+      mostrarMensagem("sucesso", `Sócio "${nomeSocio}" removido com sucesso.`);
+      setSocios((prev) => prev.filter((s) => s.id !== id));
+    } catch (err) {
+      console.error("Erro ao excluir sócio:", err);
+      mostrarMensagem("erro", "Erro ao excluir sócio.");
     }
   };
 
-  const filtrados = useMemo(() => {
+  const alternarStatus = async (socio: Socio) => {
+    const novoStatus = socio.status === "ATIVO" ? "INATIVO" : "ATIVO";
+    try {
+      await api.patch(`socios/${socio.id}/`, { status: novoStatus });
+      setSocios((prev) =>
+        prev.map((s) => (s.id === socio.id ? { ...s, status: novoStatus } : s))
+      );
+      mostrarMensagem("sucesso", `Status do sócio atualizado para ${novoStatus}.`);
+    } catch (err) {
+      console.error("Erro ao atualizar status:", err);
+      mostrarMensagem("erro", "Erro ao atualizar status do sócio.");
+    }
+  };
+
+  const sociosFiltrados = useMemo(() => {
     const termo = busca.trim().toLowerCase();
-    if (!termo) return socios;
-    return socios.filter(
-      (s) =>
+    return socios.filter((s) => {
+      const matchTermo =
+        !termo ||
         s.nome.toLowerCase().includes(termo) ||
-        s.email.toLowerCase().includes(termo) ||
-        s.cpf.includes(termo)
-    );
-  }, [socios, busca]);
+        (s.email && s.email.toLowerCase().includes(termo)) ||
+        s.cpf.includes(termo);
+      const matchStatus = statusFiltro === "TODOS" || s.status === statusFiltro;
+      return matchTermo && matchStatus;
+    });
+  }, [socios, busca, statusFiltro]);
+
+  const totais = useMemo(() => {
+    return {
+      total: socios.length,
+      ativos: socios.filter((s) => s.status === "ATIVO").length,
+      inativos: socios.filter((s) => s.status === "INATIVO").length,
+    };
+  }, [socios]);
 
   return (
-    <>
-      <style>{estilos}</style>
-
-      <div className="socios">
-        <header className="socios__cabecalho">
-          <h1>Sócios</h1>
-          <p>Cadastre, consulte e acompanhe os sócios da associação.</p>
-        </header>
-
-        <SociosResumo socios={socios} />
-
-        <div className="socios__layout">
-          <section className="painel painel--form">
-            <h2>Novo sócio</h2>
-            <SocioForm onSubmit={criarSocio} />
-          </section>
-
-          <section className="painel">
-            <div className="painel__topo">
-              <h2>Sócios cadastrados</h2>
-              <input
-                type="search"
-                className="busca"
-                placeholder="Buscar por nome, e-mail ou CPF"
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-              />
+    <div className="space-y-6">
+      {/* Top Banner de Métricas */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Card className="bg-white border-brand-light shadow-xs">
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-semibold text-muted uppercase">Total de Sócios</p>
+              <h3 className="text-2xl font-bold text-ink mt-1">{totais.total}</h3>
             </div>
-            <SociosTable socios={filtrados} onDeletar={deletarSocio} />
-          </section>
+            <div className="w-10 h-10 rounded-full bg-brand-light flex items-center justify-center text-brand">
+              <Users className="w-5 h-5" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-white border-brand-light shadow-xs">
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-semibold text-forest uppercase">Sócios Ativos</p>
+              <h3 className="text-2xl font-bold text-forest mt-1">{totais.ativos}</h3>
+            </div>
+            <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-forest">
+              <CheckCircle2 className="w-5 h-5" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-white border-brand-light shadow-xs">
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-semibold text-muted uppercase">Inativos / Pendentes</p>
+              <h3 className="text-2xl font-bold text-muted mt-1">{totais.inativos}</h3>
+            </div>
+            <div className="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-muted">
+              <AlertCircle className="w-5 h-5" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {mensagem && (
+        <div
+          className={`p-3 rounded-lg text-sm flex items-center gap-2 border ${
+            mensagem.tipo === "sucesso"
+              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+              : "bg-red-50 text-red-800 border-red-200"
+          }`}
+        >
+          {mensagem.tipo === "sucesso" ? (
+            <CheckCircle2 className="w-4 h-4" />
+          ) : (
+            <AlertCircle className="w-4 h-4" />
+          )}
+          <span>{mensagem.texto}</span>
+        </div>
+      )}
+
+      {/* Grid: Formulário de Cadastro e Tabela */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Formulário lateral */}
+        <div className="lg:col-span-4">
+          <Card className="border border-brand-light bg-white shadow-xs sticky top-4">
+            <CardHeader className="pb-3 border-b border-brand-light">
+              <CardTitle className="text-base font-bold text-ink flex items-center gap-2">
+                <UserPlus className="w-4 h-4 text-brand" /> Novo Sócio
+              </CardTitle>
+              <CardDescription className="text-xs text-muted">
+                Preencha os dados cadastrais do novo membro
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-4">
+              <form onSubmit={criarSocio} className="space-y-3">
+                <div className="space-y-1">
+                  <Label htmlFor="nome" className="text-xs font-semibold text-ink">
+                    Nome Completo *
+                  </Label>
+                  <Input
+                    id="nome"
+                    required
+                    placeholder="Ex: Maria das Dores"
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                    className="h-8 text-sm"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <Label htmlFor="cpf" className="text-xs font-semibold text-ink">
+                    CPF *
+                  </Label>
+                  <Input
+                    id="cpf"
+                    required
+                    placeholder="000.000.000-00"
+                    value={cpf}
+                    onChange={(e) => setCpf(e.target.value)}
+                    className="h-8 text-sm"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <Label htmlFor="telefone" className="text-xs font-semibold text-ink">
+                    Telefone / WhatsApp *
+                  </Label>
+                  <Input
+                    id="telefone"
+                    required
+                    placeholder="(87) 99999-9999"
+                    value={telefone}
+                    onChange={(e) => setTelefone(e.target.value)}
+                    className="h-8 text-sm"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <Label htmlFor="email" className="text-xs font-semibold text-ink">
+                    E-mail (opcional)
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="maria@exemplo.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="h-8 text-sm"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <Label htmlFor="status" className="text-xs font-semibold text-ink">
+                    Status Inicial
+                  </Label>
+                  <select
+                    id="status"
+                    value={statusSocio}
+                    onChange={(e) => setStatusSocio(e.target.value)}
+                    className="w-full h-8 px-2.5 rounded-md border border-gray-200 text-xs bg-white text-ink focus:outline-none focus:ring-1 focus:ring-brand"
+                  >
+                    <option value="ATIVO">Ativo</option>
+                    <option value="INATIVO">Inativo</option>
+                    <option value="PENDENTE">Pendente</option>
+                  </select>
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={salvando}
+                  className="w-full mt-2 bg-brand text-white hover:bg-brand/80 h-9 text-xs font-semibold"
+                >
+                  {salvando ? "Salvando..." : "Cadastrar Sócio"}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Tabela de Listagem */}
+        <div className="lg:col-span-8">
+          <Card className="border border-brand-light bg-white shadow-xs">
+            <CardHeader className="border-b border-brand-light pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <CardTitle className="text-base font-bold text-ink">Relação de Sócios</CardTitle>
+                  <CardDescription className="text-xs text-muted">
+                    Consulta, alteração de status e gestão dos associados
+                  </CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="relative">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
+                    <Input
+                      placeholder="Buscar por nome, CPF ou e-mail..."
+                      value={busca}
+                      onChange={(e) => setBusca(e.target.value)}
+                      className="h-8 pl-8 text-xs w-52 sm:w-64"
+                    />
+                  </div>
+                  <select
+                    value={statusFiltro}
+                    onChange={(e) => setStatusFiltro(e.target.value)}
+                    className="h-8 px-2 rounded-md border border-gray-200 text-xs bg-white text-ink"
+                  >
+                    <option value="TODOS">Todos os status</option>
+                    <option value="ATIVO">Ativos</option>
+                    <option value="INATIVO">Inativos</option>
+                  </select>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={carregarSocios}
+                    className="h-8 px-2 border-brand-light text-brand"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${carregando ? "animate-spin" : ""}`} />
+                  </Button>
+                </div>
+              </div>
+            </CardHeader>
+
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead className="bg-surface/80 border-b border-brand-light text-muted uppercase font-semibold">
+                    <tr>
+                      <th className="px-4 py-3">Sócio</th>
+                      <th className="px-4 py-3">CPF</th>
+                      <th className="px-4 py-3">Contato</th>
+                      <th className="px-4 py-3">Cadastro</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3 text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {carregando ? (
+                      <tr>
+                        <td colSpan={6} className="py-8 text-center text-muted">
+                          Carregando sócios...
+                        </td>
+                      </tr>
+                    ) : sociosFiltrados.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-8 text-center text-muted">
+                          Nenhum sócio encontrado.
+                        </td>
+                      </tr>
+                    ) : (
+                      sociosFiltrados.map((s) => (
+                        <tr key={s.id} className="hover:bg-brand-light/30 transition-colors">
+                          <td className="px-4 py-3">
+                            <span className="font-semibold text-ink block">{s.nome}</span>
+                            {s.email && (
+                              <span className="text-[11px] text-muted flex items-center gap-1 mt-0.5">
+                                <Mail className="w-3 h-3" /> {s.email}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 font-mono text-muted">{s.cpf}</td>
+                          <td className="px-4 py-3 text-muted">
+                            {s.telefone ? (
+                              <span className="flex items-center gap-1">
+                                <Phone className="w-3 h-3 text-forest" /> {s.telefone}
+                              </span>
+                            ) : (
+                              "-"
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-muted">
+                            {formatarData(s.data_cadastro)}
+                          </td>
+                          <td className="px-4 py-3">
+                            <button
+                              type="button"
+                              onClick={() => alternarStatus(s)}
+                              title="Clique para alternar status"
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer transition-opacity hover:opacity-80 ${
+                                s.status === "ATIVO"
+                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                  : "bg-surface text-muted border border-gray-200"
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full mr-1 ${
+                                  s.status === "ATIVO" ? "bg-emerald-600" : "bg-gray-400"
+                                }`}
+                              />
+                              {s.status === "ATIVO" ? "Ativo" : "Inativo"}
+                            </button>
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <div className="flex items-center justify-end gap-1">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => s.id && deletarSocio(s.id, s.nome)}
+                                className="h-7 px-2 text-xs border-brand-light text-red-600 hover:bg-red-50 hover:border-red-200"
+                                title="Excluir sócio"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
-    </>
+    </div>
   );
 }

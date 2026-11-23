@@ -5,7 +5,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
-import { UserPlus, Eye, EyeOff, AlertCircle, CheckCircle } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, CheckCircle } from 'lucide-react';
 
 interface FormData {
   username: string;
@@ -62,31 +62,33 @@ export function Cadastro() {
 
   if (sucesso) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--code-bg)] px-4">
+      <div className="min-h-screen flex items-center justify-center bg-surface px-4">
         <Card className="w-full max-w-md text-center p-8 space-y-4">
-          <CheckCircle className="w-14 h-14 text-green-500 mx-auto" />
-          <h2 className="text-xl font-bold text-[var(--text-h)]">Conta criada com sucesso!</h2>
-          <p className="text-[var(--text)] text-sm">Redirecionando para o login...</p>
+          <CheckCircle className="w-14 h-14 text-forest mx-auto" />
+          <h2 className="text-xl font-bold text-ink">Conta criada com sucesso!</h2>
+          <p className="text-muted text-sm">Redirecionando para o login...</p>
         </Card>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--code-bg)] px-4 py-10">
+    <div className="min-h-screen flex items-center justify-center bg-surface px-4 py-10">
       <div className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-1">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[var(--accent-bg)] mb-2">
-            <UserPlus className="w-7 h-7 text-[var(--accent)]" />
-          </div>
-          <h1 className="text-2xl font-bold text-[var(--text-h)]">Criar conta</h1>
-          <p className="text-sm text-[var(--text)]">Associe-se à ACAM digitalmente</p>
+        <div className="text-center space-y-2">
+          <img
+            src="/images/logo_acam.png"
+            alt="Logo ACAM"
+            className="w-20 h-20 object-contain mx-auto drop-shadow-sm"
+          />
+          <h1 className="text-2xl font-bold text-ink">Criar conta</h1>
+          <p className="text-sm text-muted">Associe-se à ACAM digitalmente</p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Seus dados</CardTitle>
-            <CardDescription>Preencha as informações abaixo para se cadastrar</CardDescription>
+            <CardTitle className="text-lg text-ink">Seus dados</CardTitle>
+            <CardDescription className="text-muted">Preencha as informações abaixo para se cadastrar</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -131,7 +133,7 @@ export function Cadastro() {
                     className="pr-10"
                   />
                   <button type="button" onClick={() => setShowPass(s => !s)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text)] hover:text-[var(--accent)]">
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-brand">
                     {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
@@ -149,22 +151,22 @@ export function Cadastro() {
                 />
               </div>
 
-              <Button type="submit" className="w-full" disabled={loading}>
+              <Button type="submit" className="w-full bg-brand text-white hover:bg-brand/80" disabled={loading}>
                 {loading ? 'Criando conta...' : 'Criar conta'}
               </Button>
             </form>
 
-            <p className="mt-5 text-center text-sm text-[var(--text)]">
+            <p className="mt-5 text-center text-sm text-muted">
               Já tem conta?{' '}
-              <Link to="/login" className="text-[var(--accent)] hover:underline font-medium">
+              <Link to="/login" className="text-brand hover:underline font-medium">
                 Faça login
               </Link>
             </p>
           </CardContent>
         </Card>
 
-        <p className="text-center text-xs text-[var(--text)]">
-          <Link to="/" className="hover:underline">← Voltar ao site</Link>
+        <p className="text-center text-xs text-muted">
+          <Link to="/" className="hover:underline hover:text-brand">← Voltar ao site</Link>
         </p>
       </div>
     </div>

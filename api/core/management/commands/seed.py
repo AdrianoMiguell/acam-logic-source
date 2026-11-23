@@ -25,20 +25,16 @@ User = get_user_model()
 USUARIOS = [
     {
         "username": "admin",
-        "email": "admin@acam.org.br",
-        "first_name": "Administrador",
-        "last_name": "ACAM",
-        "password": "admin@123",
+        "email": "admin@acam.org",
+        "password": "admin123",
         "perfil": "ADMIN",
         "is_staff": True,
         "is_superuser": True,
     },
     {
         "username": "socio.teste",
-        "email": "socio@acam.org.br",
-        "first_name": "Sócio",
-        "last_name": "Teste",
-        "password": "socio@123",
+        "email": "socio@acam.org",
+        "password": "socio123",
         "perfil": "SOCIO",
         "is_staff": False,
         "is_superuser": False,
@@ -145,8 +141,6 @@ class Command(BaseCommand):
             user = User.objects.create_user(
                 username=username,
                 email=dados["email"],
-                first_name=dados["first_name"],
-                last_name=dados["last_name"],
                 password=dados["password"],
                 perfil=dados["perfil"],
                 is_staff=dados["is_staff"],
