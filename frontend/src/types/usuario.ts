@@ -3,6 +3,8 @@ export interface UsuarioSistema {
   username: string;
   email: string;
   name: string;
+  first_name?: string;
+  last_name?: string;
   perfil: "ADMIN" | "SOCIO";
   is_active: boolean;
   is_staff?: boolean;

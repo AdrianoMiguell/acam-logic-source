@@ -81,3 +81,26 @@ class UsuarioCustom(AbstractUser):
     
     def __str__(self):
         return f"{self.username} ({self.email})"
+
+
+class Configuracao(models.Model):
+    chave = models.CharField(max_length=100, unique=True, db_index=True, help_text="Chave identificadora da configuração (ex: tema)")
+    nome = models.CharField(max_length=150, blank=True, default="", help_text="Nome legível ou rótulo")
+    valor = models.TextField(help_text="Valor da configuração")
+    descricao = models.TextField(blank=True, default="", help_text="Descrição de uso da configuração")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Configuração"
+        verbose_name_plural = "Configurações"
+        ordering = ['chave']
+
+    def save(self, *args, **kwargs):
+        if not self.nome:
+            self.nome = self.chave
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.chave}: {self.valor}"
+

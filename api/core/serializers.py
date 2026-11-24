@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Socio, Parceiro, Beneficio, Mensalidade
+from .models import Socio, Parceiro, Beneficio, Mensalidade, Configuracao
 
 class SocioSerializer(serializers.ModelSerializer):
     class Meta:
@@ -24,4 +24,11 @@ class MensalidadeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Mensalidade
         fields = '__all__'
+
+
+class ConfiguracaoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Configuracao
+        fields = ['id', 'chave', 'nome', 'valor', 'descricao', 'created_at', 'updated_at']
+
 

@@ -4,14 +4,33 @@ import type { Parceiro } from "@/types/socio";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Handshake, Plus, Trash2, Building2, Gift, Phone, AlertCircle, CheckCircle2, RefreshCw } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import {
+  Handshake,
+  Trash2,
+  Building2,
+  Gift,
+  Phone,
+  AlertCircle,
+  CheckCircle2,
+  RefreshCw,
+} from "lucide-react";
+import { DialogNovoBeneficio } from "./DialogNovoBeneficio";
 
 export function GestaoParceiros() {
   const [parceiros, setParceiros] = useState<Parceiro[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
-  const [mensagem, setMensagem] = useState<{ tipo: "sucesso" | "erro"; texto: string } | null>(null);
+  const [mensagem, setMensagem] = useState<{
+    tipo: "sucesso" | "erro";
+    texto: string;
+  } | null>(null);
 
   // Form Parceiro
   const [nomeEmpresa, setNomeEmpresa] = useState("");
@@ -19,7 +38,9 @@ export function GestaoParceiros() {
   const [telefone, setTelefone] = useState("");
 
   // Form Benefício Modal/Inline
-  const [parceiroSelecionado, setParceiroSelecionado] = useState<number | null>(null);
+  const [parceiroSelecionado, setParceiroSelecionado] = useState<number | null>(
+    null,
+  );
   const [descricaoBeneficio, setDescricaoBeneficio] = useState("");
   const [regrasBeneficio, setRegrasBeneficio] = useState("");
 
@@ -66,7 +87,10 @@ export function GestaoParceiros() {
   };
 
   const excluirParceiro = async (id: number, nome: string) => {
-    if (!window.confirm(`Deseja remover o parceiro "${nome}" e seus benefícios?`)) return;
+    if (
+      !window.confirm(`Deseja remover o parceiro "${nome}" e seus benefícios?`)
+    )
+      return;
     try {
       await api.delete(`parceiros/${id}/`);
       mostrarMensagem("sucesso", `Parceiro "${nome}" removido.`);
@@ -134,7 +158,8 @@ export function GestaoParceiros() {
           <Card className="border border-brand-light bg-white shadow-xs">
             <CardHeader className="pb-3 border-b border-brand-light">
               <CardTitle className="text-base font-bold text-ink flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-brand" /> Novo Parceiro / Convênio
+                <Building2 className="w-4 h-4 text-brand" /> Novo Parceiro /
+                Convênio
               </CardTitle>
               <CardDescription className="text-xs text-muted">
                 Empresas parceiras que oferecem vantagens aos sócios
@@ -143,7 +168,10 @@ export function GestaoParceiros() {
             <CardContent className="pt-4">
               <form onSubmit={cadastrarParceiro} className="space-y-3">
                 <div className="space-y-1">
-                  <Label htmlFor="nomeEmpresa" className="text-xs font-semibold text-ink">
+                  <Label
+                    htmlFor="nomeEmpresa"
+                    className="text-xs font-semibold text-ink"
+                  >
                     Nome da Empresa / Clínica *
                   </Label>
                   <Input
@@ -157,7 +185,10 @@ export function GestaoParceiros() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor="ramo" className="text-xs font-semibold text-ink">
+                  <Label
+                    htmlFor="ramo"
+                    className="text-xs font-semibold text-ink"
+                  >
                     Ramo de Atividade
                   </Label>
                   <Input
@@ -170,7 +201,10 @@ export function GestaoParceiros() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor="telParceiro" className="text-xs font-semibold text-ink">
+                  <Label
+                    htmlFor="telParceiro"
+                    className="text-xs font-semibold text-ink"
+                  >
                     Telefone de Contato *
                   </Label>
                   <Input
@@ -204,6 +238,7 @@ export function GestaoParceiros() {
                   </span>
                   <button
                     onClick={() => setParceiroSelecionado(null)}
+                    // onClick={() => openDialogBeneficios(null)}
                     className="text-xs text-muted hover:text-ink cursor-pointer"
                   >
                     Cancelar
@@ -211,13 +246,20 @@ export function GestaoParceiros() {
                 </CardTitle>
                 <CardDescription className="text-xs text-muted">
                   Vincular novo desconto ou benefício para:{" "}
-                  <strong>{parceiros.find((p) => p.id === parceiroSelecionado)?.nome_empresa}</strong>
+                  <strong>
+                    {
+                      parceiros.find((p) => p.id === parceiroSelecionado)
+                        ?.nome_empresa
+                    }
+                  </strong>
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-3">
                 <form onSubmit={cadastrarBeneficio} className="space-y-3">
                   <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-ink">Descrição do Benefício *</Label>
+                    <Label className="text-xs font-semibold text-ink">
+                      Descrição do Benefício *
+                    </Label>
                     <Input
                       required
                       placeholder="Ex: 20% de desconto em consultas"
@@ -227,7 +269,9 @@ export function GestaoParceiros() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-ink">Regras / Condições</Label>
+                    <Label className="text-xs font-semibold text-ink">
+                      Regras / Condições
+                    </Label>
                     <Input
                       placeholder="Ex: Válido mediante apresentação da carteirinha"
                       value={regrasBeneficio}
@@ -258,7 +302,8 @@ export function GestaoParceiros() {
                     Parceiros Credenciados e Benefícios
                   </CardTitle>
                   <CardDescription className="text-xs text-muted">
-                    Gestão de convênios, vantagens e parcerias comerciais da ACAM
+                    Gestão de convênios, vantagens e parcerias comerciais da
+                    ACAM
                   </CardDescription>
                 </div>
                 <Button
@@ -267,14 +312,18 @@ export function GestaoParceiros() {
                   onClick={carregarParceiros}
                   className="h-8 px-2 border-brand-light text-brand"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${carregando ? "animate-spin" : ""}`} />
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${carregando ? "animate-spin" : ""}`}
+                  />
                 </Button>
               </div>
             </CardHeader>
 
             <CardContent className="p-4">
               {carregando ? (
-                <p className="py-8 text-center text-muted text-xs">Carregando parceiros...</p>
+                <p className="py-8 text-center text-muted text-xs">
+                  Carregando parceiros...
+                </p>
               ) : parceiros.length === 0 ? (
                 <div className="text-center py-10 text-muted space-y-2">
                   <Handshake className="w-8 h-8 mx-auto text-brand-light stroke-1" />
@@ -289,29 +338,33 @@ export function GestaoParceiros() {
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-brand-light/50">
                         <div>
-                          <h4 className="font-bold text-sm text-ink">{p.nome_empresa}</h4>
+                          <h4 className="font-bold text-sm text-ink">
+                            {p.nome_empresa}
+                          </h4>
                           <div className="flex items-center gap-3 text-xs text-muted mt-0.5">
                             <span className="bg-brand-light text-brand font-medium px-2 py-0.5 rounded-full text-[10px]">
                               {p.ramo_atividade}
                             </span>
                             <span className="flex items-center gap-1">
-                              <Phone className="w-3 h-3 text-forest" /> {p.telefone}
+                              <Phone className="w-3 h-3 text-forest" />{" "}
+                              {p.telefone}
                             </span>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
+                          {p.id && (
+                            <DialogNovoBeneficio
+                              parceiro={p}
+                              onBeneficioCriado={carregarParceiros}
+                              onFeedback={mostrarMensagem}
+                            />
+                          )}
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => setParceiroSelecionado(p.id!)}
-                            className="h-7 px-2 text-xs border-brand-light text-brand hover:bg-brand-light"
-                          >
-                            <Plus className="w-3 h-3 mr-1" /> Benefício
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => p.id && excluirParceiro(p.id, p.nome_empresa)}
+                            onClick={() =>
+                              p.id && excluirParceiro(p.id, p.nome_empresa)
+                            }
                             className="h-7 px-2 text-xs border-brand-light text-red-600 hover:bg-red-50 hover:border-red-200"
                           >
                             <Trash2 className="w-3 h-3" />
@@ -325,7 +378,9 @@ export function GestaoParceiros() {
                           Benefícios Ofertados
                         </p>
                         {!p.beneficios || p.beneficios.length === 0 ? (
-                          <p className="text-xs text-muted italic">Nenhum benefício associado ainda.</p>
+                          <p className="text-xs text-muted italic">
+                            Nenhum benefício associado ainda.
+                          </p>
                         ) : (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {p.beneficios.map((b) => (
@@ -339,7 +394,9 @@ export function GestaoParceiros() {
                                     {b.descricao}
                                   </p>
                                   {b.regras && (
-                                    <p className="text-[11px] text-muted mt-0.5">{b.regras}</p>
+                                    <p className="text-[11px] text-muted mt-0.5">
+                                      {b.regras}
+                                    </p>
                                   )}
                                 </div>
                                 <button

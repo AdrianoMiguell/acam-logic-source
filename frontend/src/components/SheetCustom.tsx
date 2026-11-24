@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router";
-import { Menu, Users, Home, Info, Wrench, PhoneCall, ArrowRight } from "lucide-react";
+import { Menu, Users, Home, Info, Wrench, PhoneCall, ArrowRight, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -62,7 +62,7 @@ export function SheetCustom({ links = defaultLinks, onNavigate }: SheetCustomPro
           <Button
             variant="outline"
             size="icon"
-            className="md:hidden border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+            className="md:hidden border-0 bg-white/15 text-white hover:bg-white/25 hover:text-white"
           />
         }
       >
@@ -115,6 +115,17 @@ export function SheetCustom({ links = defaultLinks, onNavigate }: SheetCustomPro
 
         {/* Rodapé padrão do Sheet com botões de ação */}
         <SheetFooter className="p-0 pt-4 border-t border-gray-100 flex flex-col gap-2 mt-auto">
+          <Link
+            to="/configuracoes"
+            onClick={() => setOpen(false)}
+            className="w-full"
+          >
+            <Button variant="outline" className="w-full justify-center border-gray-200 text-gray-700">
+              <Settings className="w-4 h-4 mr-2 text-gray-500" />
+              Configurações
+            </Button>
+          </Link>
+
           <Link
             to="/dashboard"
             onClick={() => setOpen(false)}

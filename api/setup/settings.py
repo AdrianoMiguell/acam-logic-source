@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-7$2380p9f+4o_d@kwqey!%f6a2#607)%_9%-w_yrz$rkc=x4fx
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 # Application definition
 
@@ -139,6 +139,7 @@ AUTH_USER_MODEL = 'core.UsuarioCustom'
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',

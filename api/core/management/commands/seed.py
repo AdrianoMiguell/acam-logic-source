@@ -12,7 +12,7 @@ Uso:
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from core.models import Socio, Parceiro, Beneficio, Mensalidade
+from core.models import Socio, Parceiro, Beneficio, Mensalidade, Configuracao
 from datetime import date
 
 User = get_user_model()
@@ -21,6 +21,21 @@ User = get_user_model()
 # ──────────────────────────────────────────────
 #  Dados de seed
 # ──────────────────────────────────────────────
+
+CONFIGURACOES_BASE = [
+    {
+        "chave": "tema",
+        "nome": "Tema do Sistema",
+        "valor": "padrao",
+        "descricao": "Tema visual ativo da aplicação (opções disponíveis: padrao, verde-esmeralda, vinho-elegante)",
+    },
+    {
+        "chave": "nome_institucional",
+        "nome": "Nome Institucional",
+        "valor": "Associação Comunitária da Agrovila Massangano",
+        "descricao": "Identificação oficial da associação comunitária",
+    },
+]
 
 USUARIOS = [
     {
@@ -108,6 +123,7 @@ class Command(BaseCommand):
             self._flush()
 
         with transaction.atomic():
+            self._seed_configuracoes()
             self._seed_usuarios()
             if mode == "dev":
                 socios = self._seed_socios()
@@ -121,12 +137,26 @@ class Command(BaseCommand):
 
     def _flush(self):
         self.stdout.write(self.style.ERROR("  ⚠️  Limpando banco de dados..."))
+        Configuracao.objects.all().delete()
         Mensalidade.objects.all().delete()
         Beneficio.objects.all().delete()
         Parceiro.objects.all().delete()
         Socio.objects.all().delete()
         User.objects.filter(is_superuser=False).exclude(username="admin").delete()
         self.stdout.write(self.style.ERROR("  🗑️  Dados apagados.\n"))
+
+    # ── Configurações ──────────────────────────
+
+    def _seed_configuracoes(self):
+        self.stdout.write("  ⚙️  Criando configurações do sistema...")
+        for dados in CONFIGURACOES_BASE:
+            chave = dados["chave"]
+            config, created = Configuracao.objects.get_or_create(
+                chave=chave,
+                defaults=dados,
+            )
+            status = "criada ✓" if created else "já existe — mantendo valor atual"
+            self.stdout.write(f"     • {chave} = '{config.valor}' ({status})")
 
     # ── Usuários ───────────────────────────────
 

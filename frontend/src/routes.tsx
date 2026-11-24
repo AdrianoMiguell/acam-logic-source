@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import { Dashboard } from './pages/admin/Dashboard';
+import { ConfiguracoesPage } from './pages/admin/ConfiguracoesPage';
 import Home from './Home';
 import { Login } from './pages/Login';
 import { Cadastro } from './pages/Cadastro';
@@ -32,6 +33,14 @@ export const router = createBrowserRouter([
     element: (
       <RotaProtegida apenasAdmin={true}>
         <Dashboard />
+      </RotaProtegida>
+    ),
+  },
+  {
+    path: '/configuracoes',
+    element: (
+      <RotaProtegida apenasAdmin={true}>
+        <ConfiguracoesPage />
       </RotaProtegida>
     ),
   },

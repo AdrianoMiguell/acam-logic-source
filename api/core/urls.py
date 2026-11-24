@@ -1,7 +1,14 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
-from .views import SocioViewSet, ParceiroViewSet, BeneficioViewSet, MensalidadeViewSet, DashboardAssociacaoView
+from .views import (
+    SocioViewSet,
+    ParceiroViewSet,
+    BeneficioViewSet,
+    MensalidadeViewSet,
+    ConfiguracaoViewSet,
+    DashboardAssociacaoView,
+)
 from .views_auth import RegistroView, MeView, UsuarioViewSet, CustomTokenObtainPairView
 
 router = DefaultRouter()
@@ -10,6 +17,7 @@ router.register(r'parceiros', ParceiroViewSet, basename='parceiro')
 router.register(r'beneficios', BeneficioViewSet, basename='beneficio')
 router.register(r'mensalidades', MensalidadeViewSet, basename='mensalidade')
 router.register(r'usuarios', UsuarioViewSet, basename='usuario')
+router.register(r'configuracoes', ConfiguracaoViewSet, basename='configuracao')
 
 
 urlpatterns = [

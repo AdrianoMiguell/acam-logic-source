@@ -1,11 +1,12 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import Socio, Parceiro, Beneficio, Mensalidade, UsuarioCustom
+from .models import Socio, Parceiro, Beneficio, Mensalidade, UsuarioCustom, Configuracao
 
 admin.site.register(Socio)
 admin.site.register(Parceiro)
 admin.site.register(Beneficio)
 admin.site.register(Mensalidade)
+admin.site.register(Configuracao)
 
 @admin.register(UsuarioCustom)
 class UsuarioCustomAdmin(UserAdmin):

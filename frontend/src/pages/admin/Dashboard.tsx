@@ -6,6 +6,7 @@ import { ListaSocios } from "@/components/ListaSocios";
 import { GestaoMensalidades } from "@/components/GestaoMensalidades";
 import { GestaoParceiros } from "@/components/GestaoParceiros";
 import { ListaUsuarios } from "@/components/ListaUsuarios";
+import { GestaoConfiguracoes } from "@/components/GestaoConfiguracoes";
 import { Button } from "@/components/ui/button";
 import {
   LayoutDashboard,
@@ -13,6 +14,7 @@ import {
   CreditCard,
   Building2,
   UserCog,
+  Settings,
   LogOut,
   ChevronRight,
   Shield,
@@ -21,7 +23,13 @@ import {
   X,
 } from "lucide-react";
 
-type ModuloAdmin = "dashboard" | "socios" | "mensalidades" | "parceiros" | "usuarios";
+type ModuloAdmin =
+  | "dashboard"
+  | "socios"
+  | "mensalidades"
+  | "parceiros"
+  | "usuarios"
+  | "configuracoes";
 
 interface MenuItem {
   id: ModuloAdmin;
@@ -61,10 +69,20 @@ const MENU_ITEMS: MenuItem[] = [
     descricao: "Gestão de acessos",
     icon: UserCog,
   },
+  {
+    id: "configuracoes",
+    label: "Configurações",
+    descricao: "Temas e chave-valor",
+    icon: Settings,
+  },
 ];
 
-export function Dashboard() {
-  const [moduloAtivo, setModuloAtivo] = useState<ModuloAdmin>("dashboard");
+export function Dashboard({
+  moduloInicial = "dashboard",
+}: {
+  moduloInicial?: ModuloAdmin;
+}) {
+  const [moduloAtivo, setModuloAtivo] = useState<ModuloAdmin>(moduloInicial);
   const [menuMobileAberto, setMenuMobileAberto] = useState(false);
   const { usuario, logout } = useAuth();
 
@@ -73,20 +91,22 @@ export function Dashboard() {
   return (
     <div className="flex h-screen w-full overflow-hidden bg-surface">
       {/* SIDEBAR DESKTOP */}
-      <aside className="hidden md:flex md:w-64 flex-col bg-white border-r border-brand-light select-none">
-        {/* Topo do Menu: Logo ACAM */}
-        <div className="h-16 px-5 border-b border-brand-light flex items-center justify-between">
+      <aside className="hidden md:flex md:w-64 flex-col bg-white border-r border-gray-200/80 select-none shadow-xs">
+        {/* Topo do Menu: Logo ACAM integrado com preenchimento da navbar */}
+        <div className="h-16 px-5 bg-brand border-r border-white/10 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
-            <img
-              src="/images/logo_acam.png"
-              alt="Logo ACAM"
-              className="h-9 w-9 object-contain"
-            />
+            <div className="p-1 rounded-md bg-white/10 flex items-center justify-center">
+              <img
+                src="/images/logo_acam.png"
+                alt="Logo ACAM"
+                className="h-7 w-7 object-contain"
+              />
+            </div>
             <div>
-              <span className="font-bold text-base text-brand tracking-tight leading-none block">
+              <span className="font-bold text-base text-white tracking-tight leading-none block">
                 ACAM
               </span>
-              <span className="text-[10px] text-muted tracking-wider uppercase font-semibold">
+              <span className="text-[10px] text-white/70 tracking-wider uppercase font-semibold">
                 Painel do Gestor
               </span>
             </div>
@@ -115,25 +135,29 @@ export function Dashboard() {
                     : "text-muted hover:bg-brand-light hover:text-brand"
                 }`}
               >
-                <Icone className={`w-4 h-4 shrink-0 ${ativo ? "text-white" : "text-brand"}`} />
+                <Icone
+                  className={`w-4 h-4 shrink-0 ${ativo ? "text-white" : "text-brand"}`}
+                />
                 <div className="flex-1 min-w-0">
                   <span className="block truncate">{item.label}</span>
                 </div>
-                {ativo && <ChevronRight className="w-3.5 h-3.5 text-white/80" />}
+                {ativo && (
+                  <ChevronRight className="w-3.5 h-3.5 text-white/80" />
+                )}
               </button>
             );
           })}
         </nav>
 
         {/* Rodapé da Sidebar: Usuário logado e Atalhos */}
-        <div className="p-3 border-t border-brand-light bg-surface/40">
-          <div className="flex items-center gap-2.5 px-2 py-2 mb-2 rounded-md bg-white border border-brand-light/70">
+        <div className="p-3 border-t border-gray-100 bg-surface/40">
+          <div className="flex items-center gap-2.5 px-2 py-2 mb-2 rounded-md bg-white border border-gray-200/70">
             <div className="w-8 h-8 rounded-full bg-brand-light flex items-center justify-center text-brand font-bold text-xs shrink-0">
-              {usuario?.first_name ? usuario.first_name[0].toUpperCase() : "A"}
+              {usuario?.username ? usuario.username[0].toUpperCase() : "A"}
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-bold text-ink truncate leading-tight">
-                {usuario?.first_name || usuario?.username}
+                {usuario?.username || usuario?.username}
               </p>
               <span className="inline-flex items-center gap-1 text-[10px] text-brand font-semibold">
                 <Shield className="w-2.5 h-2.5" /> Administrador
@@ -142,23 +166,24 @@ export function Dashboard() {
           </div>
 
           <div className="flex items-center gap-1">
-            <Link to="/" className="flex-1">
+            {/* <Link to="/" className="flex-1">
               <Button
                 variant="outline"
                 size="sm"
-                className="w-full h-7 text-[11px] border-brand-light text-muted hover:text-brand justify-center"
+                className="w-full h-7 text-[11px] border-gray-200 text-muted hover:text-brand justify-center"
               >
                 <HomeIcon className="w-3 h-3 mr-1" /> Ir ao Site
               </Button>
-            </Link>
+            </Link> */}
             <Button
-              variant="outline"
               size="sm"
+              variant="ghost"
               onClick={logout}
-              className="h-7 px-2 text-[11px] border-brand-light text-red-600 hover:bg-red-50 hover:border-red-200"
+              className="w-full h-7 px-2 text-[11px] text-white border-red-800 bg-red-600 hover:opacity-90"
               title="Encerrar sessão"
             >
               <LogOut className="w-3 h-3" />
+              <span className="">Sair</span>
             </Button>
           </div>
         </div>
@@ -174,9 +199,13 @@ export function Dashboard() {
             className="w-64 h-full bg-white flex flex-col p-4 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-4 border-b border-brand-light">
+            <div className="flex items-center justify-between pb-4 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <img src="/images/logo_acam.png" alt="Logo" className="h-8 w-8 object-contain" />
+                <img
+                  src="/images/logo_acam.png"
+                  alt="Logo"
+                  className="h-8 w-8 object-contain"
+                />
                 <span className="font-bold text-brand">ACAM Admin</span>
               </div>
               <button
@@ -201,7 +230,9 @@ export function Dashboard() {
                       setMenuMobileAberto(false);
                     }}
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-xs font-semibold ${
-                      ativo ? "bg-brand text-white" : "text-muted hover:bg-brand-light"
+                      ativo
+                        ? "bg-brand text-white"
+                        : "text-muted hover:bg-brand-light"
                     }`}
                   >
                     <Icone className="w-4 h-4 shrink-0" />
@@ -211,12 +242,12 @@ export function Dashboard() {
               })}
             </nav>
 
-            <div className="pt-3 border-t border-brand-light">
+            <div className="pt-3 border-t border-gray-100">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={logout}
-                className="w-full text-red-600 border-brand-light h-8 text-xs"
+                className="w-full text-red-600 border-gray-200 h-8 text-xs"
               >
                 <LogOut className="w-3.5 h-3.5 mr-1" /> Sair da Conta
               </Button>
@@ -227,32 +258,46 @@ export function Dashboard() {
 
       {/* ÁREA DE CONTEÚDO PRINCIPAL (OCUPA 100% DA LARGURA DISPONÍVEL) */}
       <div className="flex-1 flex flex-col h-full min-w-0 overflow-hidden">
-        {/* HEADER SUPERIOR DO SISTEMA */}
-        <header className="h-16 px-4 md:px-8 bg-white border-b border-brand-light flex items-center justify-between shrink-0 shadow-xs">
+        {/* HEADER SUPERIOR DO SISTEMA (NAVBAR COM FUNDO PREENCHIDO / FILL) */}
+        <header className="h-16 px-4 md:px-8 bg-brand text-white flex items-center justify-between shrink-0 shadow-sm border-none">
           <div className="flex items-center gap-3">
-            <button
-              type="button"
+            <Button
+              variant={"ghost"}
               onClick={() => setMenuMobileAberto(true)}
-              className="md:hidden p-2 rounded-md border border-brand-light text-muted hover:text-ink"
+              className="md:hidden text-white hover:bg-white/10 hover:text-white"
             >
               <Menu className="w-5 h-5" />
-            </button>
+            </Button>
             <div>
-              <h1 className="text-base font-bold text-ink leading-tight m-0">
+              <h1 className="text-base font-bold text-white leading-tight m-0">
                 {moduloAtual?.label}
               </h1>
-              <p className="text-[11px] text-muted m-0 hidden sm:block">
+              <p className="text-[11px] text-white/80 m-0 hidden sm:block">
                 {moduloAtual?.descricao}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setModuloAtivo("configuracoes")}
+              className={`h-8 text-xs font-semibold transition-all border-0 ${
+                moduloAtivo === "configuracoes"
+                  ? "bg-white text-brand shadow-xs hover:bg-white/90"
+                  : "bg-white/15 text-white hover:bg-white/25"
+              }`}
+              title="Configurações"
+            >
+              <Settings className="w-3.5 h-3.5 mr-1.5" />
+              <span className="hidden sm:inline">Configurações</span>
+            </Button>
             <Link to="/portal">
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs border-brand text-brand hover:bg-brand-light"
+                className="h-8 text-xs font-semibold bg-white/15 text-white hover:bg-white/25 border-0"
               >
                 Meu Portal
               </Button>
@@ -261,12 +306,13 @@ export function Dashboard() {
         </header>
 
         {/* CONTEÚDO DINÂMICO ROLÁVEL (SEM LARGURA MÁXIMA RESTRITIVA) */}
-        <main className="flex-1 p-4 md:p-8 overflow-y-auto w-full">
+        <main className="flex-1 p-4 md:p-8 overflow-y-auto w-full bg-back-main">
           {moduloAtivo === "dashboard" && <VisaoGeralAdmin />}
           {moduloAtivo === "socios" && <ListaSocios />}
           {moduloAtivo === "mensalidades" && <GestaoMensalidades />}
           {moduloAtivo === "parceiros" && <GestaoParceiros />}
           {moduloAtivo === "usuarios" && <ListaUsuarios />}
+          {moduloAtivo === "configuracoes" && <GestaoConfiguracoes />}
         </main>
       </div>
     </div>

@@ -6,6 +6,8 @@ interface Usuario {
   username: string;
   email: string;
   name: string;
+  first_name?: string;
+  last_name?: string;
   perfil: 'ADMIN' | 'SOCIO';
   socio_id: number | null;
 }
