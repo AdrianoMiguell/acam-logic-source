@@ -4,7 +4,7 @@ import { ConfiguracoesPage } from './pages/admin/ConfiguracoesPage';
 import Home from './Home';
 import { Login } from './pages/Login';
 import { Cadastro } from './pages/Cadastro';
-import { PortalSocio } from './pages/portal/PortalSocio';
+import { EsqueciSenha, RedefinirSenha } from './pages/RecuperarSenha';
 import { RotaProtegida } from './components/RotaProtegida';
 
 export const router = createBrowserRouter([
@@ -21,17 +21,17 @@ export const router = createBrowserRouter([
     element: <Cadastro />,
   },
   {
-    path: '/portal',
-    element: (
-      <RotaProtegida>
-        <PortalSocio />
-      </RotaProtegida>
-    ),
+    path: '/esqueci-senha',
+    element: <EsqueciSenha />,
+  },
+  {
+    path: '/redefinir-senha',
+    element: <RedefinirSenha />,
   },
   {
     path: '/dashboard',
     element: (
-      <RotaProtegida apenasAdmin={true}>
+      <RotaProtegida>
         <Dashboard />
       </RotaProtegida>
     ),

@@ -1,5 +1,7 @@
+from datetime import timedelta
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from django.utils import timezone
 
 class Socio(models.Model):
     STATUS_CHOICES = [
@@ -56,11 +58,29 @@ class Mensalidade(models.Model):
 
 
 class UsuarioCustom(AbstractUser):
-    first_name = None
-    last_name = None
-    
+    first_name = models.CharField('Primeiro nome', max_length=150, blank=True)
+    last_name = models.CharField('Sobrenome', max_length=150, blank=True)
+
     email = models.EmailField('E-mail', unique=True)
-    username = models.CharField('Nome completo', max_length=150)
+    # Gerado automaticamente (ex: joao4821). O nome real fica em first_name/last_name.
+    username = models.CharField('Identificador de usuário', max_length=150)
+
+    # Dados pessoais
+    cpf = models.CharField('CPF', max_length=14, unique=True, null=True, blank=True)
+    data_nascimento = models.DateField('Data de nascimento', null=True, blank=True)
+
+    # Localização (sistema de bairro: Petrolina - PE por padrão)
+    cep = models.CharField('CEP', max_length=9, blank=True, default='')
+    estado = models.CharField('Estado', max_length=2, default='PE')
+    cidade = models.CharField('Cidade', max_length=100, default='Petrolina')
+    bairro = models.CharField('Bairro', max_length=100, blank=True, default='')
+    rua = models.CharField('Rua', max_length=150, blank=True, default='')
+    numero = models.CharField('Número', max_length=10, blank=True, default='')
+    complemento = models.CharField('Complemento', max_length=100, blank=True, default='')
+
+    @property
+    def nome_completo(self):
+        return f"{self.first_name} {self.last_name}".strip() or self.username
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username']
@@ -68,6 +88,11 @@ class UsuarioCustom(AbstractUser):
     PERFIL_CHOICES = [
         ('ADMIN', 'Administrador'),
         ('SOCIO', 'Sócio'),
+    ]
+    STATUS_SOLICITACAO_CHOICES = [
+        ('PENDENTE', 'Pendente'),
+        ('APROVADO', 'Aprovado'),
+        ('RECUSADO', 'Recusado / Desvinculado'),
     ]
     perfil = models.CharField(max_length=10, choices=PERFIL_CHOICES, default='SOCIO')
     socio = models.OneToOneField(
@@ -78,6 +103,51 @@ class UsuarioCustom(AbstractUser):
         related_name='usuario',
         help_text='Vínculo opcional com o sócio correspondente'
     )
+    status_solicitacao = models.CharField(
+        max_length=15,
+        choices=STATUS_SOLICITACAO_CHOICES,
+        default='PENDENTE',
+    )
+    recusas_count = models.PositiveIntegerField(default=0)
+    ultima_recusa_em = models.DateTimeField(null=True, blank=True)
+    proxima_solicitacao_em = models.DateTimeField(null=True, blank=True)
+
+    @staticmethod
+    def calcular_espera_reenvio(recusas: int) -> timedelta:
+        """
+        Espera progressiva após recusas/desvinculações:
+        1ª vez: imediato (0s) | 2ª: 5 min | 3ª: 15 min | 4ª: 1h | 5ª: 6h | 6ª+: 24h
+        """
+        tabela = {
+            1: timedelta(seconds=0),
+            2: timedelta(minutes=5),
+            3: timedelta(minutes=15),
+            4: timedelta(hours=1),
+            5: timedelta(hours=6),
+        }
+        if recusas <= 0:
+            return timedelta(seconds=0)
+        return tabela.get(recusas, timedelta(hours=24))
+
+    @property
+    def segundos_para_reenvio(self) -> int:
+        if not self.proxima_solicitacao_em:
+            return 0
+        restante = int((self.proxima_solicitacao_em - timezone.now()).total_seconds())
+        return max(0, restante)
+
+    def aplicar_recusa_ou_desvinculo(self) -> None:
+        agora = timezone.now()
+        self.socio = None
+        self.status_solicitacao = 'RECUSADO'
+        self.recusas_count = (self.recusas_count or 0) + 1
+        self.ultima_recusa_em = agora
+        espera = self.calcular_espera_reenvio(self.recusas_count)
+        self.proxima_solicitacao_em = agora + espera if espera.total_seconds() > 0 else None
+        self.save(update_fields=[
+            'socio', 'status_solicitacao', 'recusas_count',
+            'ultima_recusa_em', 'proxima_solicitacao_em',
+        ])
     
     def __str__(self):
         return f"{self.username} ({self.email})"

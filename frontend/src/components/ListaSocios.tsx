@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import api from "../services/api";
+import { useAuth } from "@/contexts/AuthContext";
 import type { Socio } from "../types/socio";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,8 @@ function formatarData(dataStr?: string | null) {
 }
 
 export function ListaSocios() {
+  const { usuario } = useAuth();
+  const isAdmin = usuario?.perfil === "ADMIN";
   const [socios, setSocios] = useState<Socio[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [busca, setBusca] = useState("");
@@ -53,6 +56,7 @@ export function ListaSocios() {
 
   const criarSocio = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAdmin) return;
     setSalvando(true);
     try {
       await api.post("socios/", {
@@ -78,6 +82,7 @@ export function ListaSocios() {
   };
 
   const deletarSocio = async (id: number, nomeSocio: string) => {
+    if (!isAdmin) return;
     if (!window.confirm(`Deseja realmente remover o sócio "${nomeSocio}"?`)) return;
     try {
       await api.delete(`socios/${id}/`);
@@ -90,6 +95,7 @@ export function ListaSocios() {
   };
 
   const alternarStatus = async (socio: Socio) => {
+    if (!isAdmin) return;
     const novoStatus = socio.status === "ATIVO" ? "INATIVO" : "ATIVO";
     try {
       await api.patch(`socios/${socio.id}/`, { status: novoStatus });
@@ -126,44 +132,46 @@ export function ListaSocios() {
 
   return (
     <div className="space-y-6">
-      {/* Top Banner de Métricas */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="bg-white border-brand-light shadow-xs">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-muted uppercase">Total de Sócios</p>
-              <h3 className="text-2xl font-bold text-ink mt-1">{totais.total}</h3>
-            </div>
-            <div className="w-10 h-10 rounded-full bg-brand-light flex items-center justify-center text-brand">
-              <Users className="w-5 h-5" />
-            </div>
-          </CardContent>
-        </Card>
+      {/* Top Banner de Métricas (apenas Admin) */}
+      {isAdmin && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Card className="bg-white border-brand-light shadow-xs">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-semibold text-muted uppercase">Total de Sócios</p>
+                <h3 className="text-2xl font-bold text-ink mt-1">{totais.total}</h3>
+              </div>
+              <div className="w-10 h-10 rounded-full bg-brand-light flex items-center justify-center text-brand">
+                <Users className="w-5 h-5" />
+              </div>
+            </CardContent>
+          </Card>
 
-        <Card className="bg-white border-brand-light shadow-xs">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-forest uppercase">Sócios Ativos</p>
-              <h3 className="text-2xl font-bold text-forest mt-1">{totais.ativos}</h3>
-            </div>
-            <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-forest">
-              <CheckCircle2 className="w-5 h-5" />
-            </div>
-          </CardContent>
-        </Card>
+          <Card className="bg-white border-brand-light shadow-xs">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-semibold text-forest uppercase">Sócios Ativos</p>
+                <h3 className="text-2xl font-bold text-forest mt-1">{totais.ativos}</h3>
+              </div>
+              <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-forest">
+                <CheckCircle2 className="w-5 h-5" />
+              </div>
+            </CardContent>
+          </Card>
 
-        <Card className="bg-white border-brand-light shadow-xs">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-muted uppercase">Inativos / Pendentes</p>
-              <h3 className="text-2xl font-bold text-muted mt-1">{totais.inativos}</h3>
-            </div>
-            <div className="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-muted">
-              <AlertCircle className="w-5 h-5" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+          <Card className="bg-white border-brand-light shadow-xs">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-semibold text-muted uppercase">Inativos / Pendentes</p>
+                <h3 className="text-2xl font-bold text-muted mt-1">{totais.inativos}</h3>
+              </div>
+              <div className="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-muted">
+                <AlertCircle className="w-5 h-5" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {mensagem && (
         <div
@@ -182,10 +190,11 @@ export function ListaSocios() {
         </div>
       )}
 
-      {/* Grid: Formulário de Cadastro e Tabela */}
+      {/* Grid: Formulário de Cadastro (apenas Admin) e Tabela */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Formulário lateral */}
-        <div className="lg:col-span-4">
+        {isAdmin && (
+          <div className="lg:col-span-4">
           <Card className="border border-brand-light bg-white shadow-xs sticky top-4">
             <CardHeader className="pb-3 border-b border-brand-light">
               <CardTitle className="text-base font-bold text-ink flex items-center gap-2">
@@ -279,38 +288,47 @@ export function ListaSocios() {
               </form>
             </CardContent>
           </Card>
-        </div>
+          </div>
+        )}
 
         {/* Tabela de Listagem */}
-        <div className="lg:col-span-8">
+        <div className={isAdmin ? "lg:col-span-8" : "lg:col-span-12"}>
           <Card className="border border-brand-light bg-white shadow-xs">
             <CardHeader className="border-b border-brand-light pb-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <CardTitle className="text-base font-bold text-ink">Relação de Sócios</CardTitle>
+                  <CardTitle className="text-base font-bold text-ink">
+                    {isAdmin ? "Relação de Sócios" : "Meus Dados de Sócio"}
+                  </CardTitle>
                   <CardDescription className="text-xs text-muted">
-                    Consulta, alteração de status e gestão dos associados
+                    {isAdmin
+                      ? "Consulta, alteração de status e gestão dos associados"
+                      : "Visualização do seu cadastro junto à ACAM (somente leitura)"}
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="relative">
-                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
-                    <Input
-                      placeholder="Buscar por nome, CPF ou e-mail..."
-                      value={busca}
-                      onChange={(e) => setBusca(e.target.value)}
-                      className="h-8 pl-8 text-xs w-52 sm:w-64"
-                    />
-                  </div>
-                  <select
-                    value={statusFiltro}
-                    onChange={(e) => setStatusFiltro(e.target.value)}
-                    className="h-8 px-2 rounded-md border border-gray-200 text-xs bg-white text-ink"
-                  >
-                    <option value="TODOS">Todos os status</option>
-                    <option value="ATIVO">Ativos</option>
-                    <option value="INATIVO">Inativos</option>
-                  </select>
+                  {isAdmin && (
+                    <>
+                      <div className="relative">
+                        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
+                        <Input
+                          placeholder="Buscar por nome, CPF ou e-mail..."
+                          value={busca}
+                          onChange={(e) => setBusca(e.target.value)}
+                          className="h-8 pl-8 text-xs w-52 sm:w-64"
+                        />
+                      </div>
+                      <select
+                        value={statusFiltro}
+                        onChange={(e) => setStatusFiltro(e.target.value)}
+                        className="h-8 px-2 rounded-md border border-gray-200 text-xs bg-white text-ink"
+                      >
+                        <option value="TODOS">Todos os status</option>
+                        <option value="ATIVO">Ativos</option>
+                        <option value="INATIVO">Inativos</option>
+                      </select>
+                    </>
+                  )}
                   <Button
                     variant="outline"
                     size="sm"
@@ -333,20 +351,22 @@ export function ListaSocios() {
                       <th className="px-4 py-3">Contato</th>
                       <th className="px-4 py-3">Cadastro</th>
                       <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3 text-right">Ações</th>
+                      {isAdmin && <th className="px-4 py-3 text-right">Ações</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {carregando ? (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-muted">
+                        <td colSpan={isAdmin ? 6 : 5} className="py-8 text-center text-muted">
                           Carregando sócios...
                         </td>
                       </tr>
                     ) : sociosFiltrados.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-muted">
-                          Nenhum sócio encontrado.
+                        <td colSpan={isAdmin ? 6 : 5} className="py-8 text-center text-muted">
+                          {isAdmin
+                            ? "Nenhum sócio encontrado."
+                            : "Seu usuário ainda não está vinculado a um cadastro de sócio."}
                         </td>
                       </tr>
                     ) : (
@@ -374,37 +394,56 @@ export function ListaSocios() {
                             {formatarData(s.data_cadastro)}
                           </td>
                           <td className="px-4 py-3">
-                            <button
-                              type="button"
-                              onClick={() => alternarStatus(s)}
-                              title="Clique para alternar status"
-                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer transition-opacity hover:opacity-80 ${
-                                s.status === "ATIVO"
-                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                  : "bg-surface text-muted border border-gray-200"
-                              }`}
-                            >
-                              <span
-                                className={`w-1.5 h-1.5 rounded-full mr-1 ${
-                                  s.status === "ATIVO" ? "bg-emerald-600" : "bg-gray-400"
+                            {isAdmin ? (
+                              <button
+                                type="button"
+                                onClick={() => alternarStatus(s)}
+                                title="Clique para alternar status"
+                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer transition-opacity hover:opacity-80 ${
+                                  s.status === "ATIVO"
+                                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                    : "bg-surface text-muted border border-gray-200"
                                 }`}
-                              />
-                              {s.status === "ATIVO" ? "Ativo" : "Inativo"}
-                            </button>
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            <div className="flex items-center justify-end gap-1">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => s.id && deletarSocio(s.id, s.nome)}
-                                className="h-7 px-2 text-xs border-brand-light text-red-600 hover:bg-red-50 hover:border-red-200"
-                                title="Excluir sócio"
                               >
-                                <Trash2 className="w-3 h-3" />
-                              </Button>
-                            </div>
+                                <span
+                                  className={`w-1.5 h-1.5 rounded-full mr-1 ${
+                                    s.status === "ATIVO" ? "bg-emerald-600" : "bg-gray-400"
+                                  }`}
+                                />
+                                {s.status === "ATIVO" ? "Ativo" : "Inativo"}
+                              </button>
+                            ) : (
+                              <span
+                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                                  s.status === "ATIVO"
+                                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                    : "bg-surface text-muted border border-gray-200"
+                                }`}
+                              >
+                                <span
+                                  className={`w-1.5 h-1.5 rounded-full mr-1 ${
+                                    s.status === "ATIVO" ? "bg-emerald-600" : "bg-gray-400"
+                                  }`}
+                                />
+                                {s.status === "ATIVO" ? "Ativo" : "Inativo"}
+                              </span>
+                            )}
                           </td>
+                          {isAdmin && (
+                            <td className="px-4 py-3 text-right">
+                              <div className="flex items-center justify-end gap-1">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => s.id && deletarSocio(s.id, s.nome)}
+                                  className="h-7 px-2 text-xs border-brand-light text-red-600 hover:bg-red-50 hover:border-red-200"
+                                  title="Excluir sócio"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </Button>
+                              </div>
+                            </td>
+                          )}
                         </tr>
                       ))
                     )}

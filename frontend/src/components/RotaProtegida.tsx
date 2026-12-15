@@ -18,7 +18,7 @@ export function RotaProtegida({ children, apenasAdmin = false }: Props) {
   }
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
-  if (apenasAdmin && usuario?.perfil !== 'ADMIN') return <Navigate to="/portal" replace />;
+  if (apenasAdmin && usuario?.perfil !== 'ADMIN') return <Navigate to="/dashboard" replace />;
 
   return <>{children}</>;
 }

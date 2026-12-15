@@ -37,43 +37,33 @@ export function Navbar() {
           {isAuthenticated ? (
             <>
               {usuario?.perfil === 'ADMIN' && (
-                <>
-                  <Link to="/configuracoes">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="hidden sm:inline-flex bg-white/15 text-white hover:bg-white/25 border-0 font-medium"
-                      title="Configurações do Sistema"
-                    >
-                      <Settings className="w-4 h-4 mr-1.5" /> Configurações
-                    </Button>
-                  </Link>
-                  <Link to="/dashboard">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="inline-flex bg-white/15 text-white hover:bg-white/25 border-0 font-medium"
-                    >
-                      <LayoutDashboard className="w-4 h-4 mr-1.5" /> Painel Admin
-                    </Button>
-                  </Link>
-                </>
+                <Link to="/configuracoes">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="hidden sm:inline-flex bg-white/15 text-white hover:bg-white/25 hover:text-white border-0 font-medium"
+                    title="Configurações do Sistema"
+                  >
+                    <Settings className="w-4 h-4 mr-1.5" /> Configurações
+                  </Button>
+                </Link>
               )}
-              <Link to="/portal">
-                <Button variant="default" size="sm" className="inline-flex bg-white text-brand hover:bg-white/90 font-semibold shadow-xs border-0">
-                  Meu Portal
+              <Link to="/dashboard">
+                <Button variant="default" size="sm" className="inline-flex bg-white text-brand hover:bg-white/90 hover:text-brand font-semibold shadow-xs border-0">
+                  <LayoutDashboard className="w-4 h-4 mr-1.5" />
+                  {usuario?.perfil === 'ADMIN' ? 'Painel Admin' : 'Dashboard'}
                 </Button>
               </Link>
             </>
           ) : (
             <>
               <Link to="/login">
-                <Button variant="outline" size="sm" className="inline-flex bg-white/15 text-white hover:bg-white/25 border-0 font-medium">
+                <Button variant="outline" size="sm" className="inline-flex bg-white/15 text-white hover:bg-white/25 hover:text-white border-0 font-medium">
                   <LogIn className="w-4 h-4 mr-1.5" /> Entrar
                 </Button>
               </Link>
               <Link to="/cadastro">
-                <Button variant="default" size="sm" className="inline-flex bg-white text-brand hover:bg-white/90 font-semibold shadow-xs border-0">
+                <Button variant="default" size="sm" className="inline-flex bg-white text-brand hover:bg-white/90 hover:text-brand font-semibold shadow-xs border-0">
                   Associe-se
                 </Button>
               </Link>

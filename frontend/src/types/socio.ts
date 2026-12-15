@@ -6,6 +6,8 @@ export interface Socio {
   telefone?: string | null;
   data_cadastro?: string | null;
   status: "ATIVO" | "INATIVO" | "PENDENTE" | string;
+  usuario_vinculado_id?: number | null;
+  usuario_vinculado_nome?: string | null;
 }
 
 export interface Beneficio {
@@ -48,5 +50,16 @@ export interface DashboardMetricas {
   metricas_comunidade?: {
     novos_socios_este_mes: number;
     taxa_adesao_ativa_percentual: number;
+  };
+  meu_resumo?: {
+    vinculado: boolean;
+    socio_status: string | null;
+    mensalidades_pagas: number;
+    mensalidades_pendentes: number;
+    total_beneficios: number;
+    status_solicitacao?: "PENDENTE" | "APROVADO" | "RECUSADO";
+    recusas_count?: number;
+    segundos_para_reenvio?: number;
+    proxima_solicitacao_em?: string | null;
   };
 }

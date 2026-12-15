@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import api from "@/services/api";
+import { useAuth } from "@/contexts/AuthContext";
 import type { Parceiro } from "@/types/socio";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,8 @@ import {
 import { DialogNovoBeneficio } from "./DialogNovoBeneficio";
 
 export function GestaoParceiros() {
+  const { usuario } = useAuth();
+  const isAdmin = usuario?.perfil === "ADMIN";
   const [parceiros, setParceiros] = useState<Parceiro[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
@@ -67,6 +70,7 @@ export function GestaoParceiros() {
 
   const cadastrarParceiro = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAdmin) return;
     setSalvando(true);
     try {
       await api.post("parceiros/", {
@@ -87,6 +91,7 @@ export function GestaoParceiros() {
   };
 
   const excluirParceiro = async (id: number, nome: string) => {
+    if (!isAdmin) return;
     if (
       !window.confirm(`Deseja remover o parceiro "${nome}" e seus benefícios?`)
     )
@@ -102,7 +107,7 @@ export function GestaoParceiros() {
 
   const cadastrarBeneficio = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!parceiroSelecionado) return;
+    if (!isAdmin || !parceiroSelecionado) return;
     setSalvando(true);
     try {
       await api.post("beneficios/", {
@@ -123,6 +128,7 @@ export function GestaoParceiros() {
   };
 
   const excluirBeneficio = async (beneficioId: number) => {
+    if (!isAdmin) return;
     if (!window.confirm("Deseja realmente remover este benefício?")) return;
     try {
       await api.delete(`beneficios/${beneficioId}/`);
@@ -153,8 +159,9 @@ export function GestaoParceiros() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Formulário Novo Parceiro */}
-        <div className="lg:col-span-4 space-y-6">
+        {/* Formulário Novo Parceiro (apenas Admin) */}
+        {isAdmin && (
+          <div className="lg:col-span-4 space-y-6">
           <Card className="border border-brand-light bg-white shadow-xs">
             <CardHeader className="pb-3 border-b border-brand-light">
               <CardTitle className="text-base font-bold text-ink flex items-center gap-2">
@@ -290,10 +297,11 @@ export function GestaoParceiros() {
               </CardContent>
             </Card>
           )}
-        </div>
+          </div>
+        )}
 
         {/* Lista de Parceiros e seus Benefícios */}
-        <div className="lg:col-span-8">
+        <div className={isAdmin ? "lg:col-span-8" : "lg:col-span-12"}>
           <Card className="border border-brand-light bg-white shadow-xs">
             <CardHeader className="border-b border-brand-light pb-4">
               <div className="flex items-center justify-between">
@@ -302,8 +310,9 @@ export function GestaoParceiros() {
                     Parceiros Credenciados e Benefícios
                   </CardTitle>
                   <CardDescription className="text-xs text-muted">
-                    Gestão de convênios, vantagens e parcerias comerciais da
-                    ACAM
+                    {isAdmin
+                      ? "Gestão de convênios, vantagens e parcerias comerciais da ACAM"
+                      : "Convênios, descontos e benefícios disponíveis para sócios (somente leitura)"}
                   </CardDescription>
                 </div>
                 <Button
@@ -351,25 +360,27 @@ export function GestaoParceiros() {
                             </span>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          {p.id && (
-                            <DialogNovoBeneficio
-                              parceiro={p}
-                              onBeneficioCriado={carregarParceiros}
-                              onFeedback={mostrarMensagem}
-                            />
-                          )}
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              p.id && excluirParceiro(p.id, p.nome_empresa)
-                            }
-                            className="h-7 px-2 text-xs border-brand-light text-red-600 hover:bg-red-50 hover:border-red-200"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                          </Button>
-                        </div>
+                        {isAdmin && (
+                          <div className="flex items-center gap-2">
+                            {p.id && (
+                              <DialogNovoBeneficio
+                                parceiro={p}
+                                onBeneficioCriado={carregarParceiros}
+                                onFeedback={mostrarMensagem}
+                              />
+                            )}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() =>
+                                p.id && excluirParceiro(p.id, p.nome_empresa)
+                              }
+                              className="h-7 px-2 text-xs border-brand-light text-red-600 hover:bg-red-50 hover:border-red-200"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        )}
                       </div>
 
                       {/* Benefícios vinculados */}
@@ -399,14 +410,16 @@ export function GestaoParceiros() {
                                     </p>
                                   )}
                                 </div>
-                                <button
-                                  type="button"
-                                  onClick={() => b.id && excluirBeneficio(b.id)}
-                                  className="text-muted hover:text-red-600 cursor-pointer p-0.5"
-                                  title="Remover benefício"
-                                >
-                                  <Trash2 className="w-3 h-3" />
-                                </button>
+                                {isAdmin && (
+                                  <button
+                                    type="button"
+                                    onClick={() => b.id && excluirBeneficio(b.id)}
+                                    className="text-muted hover:text-red-600 cursor-pointer p-0.5"
+                                    title="Remover benefício"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </button>
+                                )}
                               </div>
                             ))}
                           </div>

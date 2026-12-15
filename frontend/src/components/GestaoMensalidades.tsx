@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import api from "@/services/api";
+import { useAuth } from "@/contexts/AuthContext";
 import type { Mensalidade, Socio } from "@/types/socio";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { DollarSign, CheckCircle2, Clock, AlertCircle, RefreshCw, CreditCard } from "lucide-react";
 
 export function GestaoMensalidades() {
+  const { usuario } = useAuth();
+  const isAdmin = usuario?.perfil === "ADMIN";
   const [mensalidades, setMensalidades] = useState<Mensalidade[]>([]);
   const [socios, setSocios] = useState<Socio[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -28,17 +31,22 @@ export function GestaoMensalidades() {
   const carregarDados = async () => {
     setCarregando(true);
     try {
-      const [resMensalidades, resSocios] = await Promise.all([
-        api.get("mensalidades/"),
-        api.get("socios/"),
-      ]);
-      setMensalidades(resMensalidades.data);
-      setSocios(resSocios.data);
-      if (resSocios.data.length > 0 && socioId === "") {
-        setSocioId(resSocios.data[0].id);
+      if (isAdmin) {
+        const [resMensalidades, resSocios] = await Promise.all([
+          api.get("mensalidades/"),
+          api.get("socios/"),
+        ]);
+        setMensalidades(resMensalidades.data);
+        setSocios(resSocios.data);
+        if (resSocios.data.length > 0 && socioId === "") {
+          setSocioId(resSocios.data[0].id);
+        }
+      } else {
+        const resMensalidades = await api.get("mensalidades/");
+        setMensalidades(resMensalidades.data);
       }
     } catch {
-      mostrarMensagem("erro", "Erro ao carregar mensalidades e sócios.");
+      mostrarMensagem("erro", "Erro ao carregar mensalidades.");
     } finally {
       setCarregando(false);
     }
@@ -55,7 +63,7 @@ export function GestaoMensalidades() {
 
   const lancarMensalidade = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!socioId) return;
+    if (!isAdmin || !socioId) return;
     setSalvando(true);
     try {
       await api.post("mensalidades/", {
@@ -75,6 +83,7 @@ export function GestaoMensalidades() {
   };
 
   const alterarStatusPagamento = async (m: Mensalidade, novoStatus: "PENDENTE" | "PAGO" | "ATRASADO") => {
+    if (!isAdmin) return;
     try {
       const dataPagamento = novoStatus === "PAGO" ? new Date().toISOString().split("T")[0] : null;
       await api.patch(`mensalidades/${m.id}/`, {
@@ -112,7 +121,9 @@ export function GestaoMensalidades() {
         <Card className="bg-white border-brand-light shadow-xs">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-forest uppercase">Arrecadado</p>
+              <p className="text-xs font-semibold text-forest uppercase">
+                {isAdmin ? "Arrecadado" : "Total Pago"}
+              </p>
               <h3 className="text-xl font-bold text-forest mt-1">
                 R$ {totais.arrecadado.toFixed(2)}
               </h3>
@@ -177,10 +188,11 @@ export function GestaoMensalidades() {
         </div>
       )}
 
-      {/* Grid: Lançamento de Mensalidade e Listagem */}
+      {/* Grid: Lançamento de Mensalidade (apenas Admin) e Listagem */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Formulário de Lançamento */}
-        <div className="lg:col-span-4">
+        {isAdmin && (
+          <div className="lg:col-span-4">
           <Card className="border border-brand-light bg-white shadow-xs sticky top-4">
             <CardHeader className="pb-3 border-b border-brand-light">
               <CardTitle className="text-base font-bold text-ink flex items-center gap-2">
@@ -269,19 +281,22 @@ export function GestaoMensalidades() {
               </form>
             </CardContent>
           </Card>
-        </div>
+          </div>
+        )}
 
         {/* Tabela de Mensalidades */}
-        <div className="lg:col-span-8">
+        <div className={isAdmin ? "lg:col-span-8" : "lg:col-span-12"}>
           <Card className="border border-brand-light bg-white shadow-xs">
             <CardHeader className="border-b border-brand-light pb-4">
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-base font-bold text-ink">
-                    Histórico de Mensalidades
+                    {isAdmin ? "Histórico de Mensalidades" : "Minhas Mensalidades"}
                   </CardTitle>
                   <CardDescription className="text-xs text-muted">
-                    Controle de pagamentos das taxas de manutenção da ACAM
+                    {isAdmin
+                      ? "Controle de pagamentos das taxas de manutenção da ACAM"
+                      : "Acompanhamento das suas contribuições mensais (somente leitura)"}
                   </CardDescription>
                 </div>
                 <Button
@@ -304,20 +319,22 @@ export function GestaoMensalidades() {
                       <th className="px-4 py-3">Referência</th>
                       <th className="px-4 py-3">Valor</th>
                       <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3 text-right">Ação / Baixa</th>
+                      {isAdmin && <th className="px-4 py-3 text-right">Ação / Baixa</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {carregando ? (
                       <tr>
-                        <td colSpan={5} className="py-8 text-center text-muted">
+                        <td colSpan={isAdmin ? 5 : 4} className="py-8 text-center text-muted">
                           Carregando mensalidades...
                         </td>
                       </tr>
                     ) : mensalidades.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="py-8 text-center text-muted">
-                          Nenhuma mensalidade lançada até o momento.
+                        <td colSpan={isAdmin ? 5 : 4} className="py-8 text-center text-muted">
+                          {isAdmin
+                            ? "Nenhuma mensalidade lançada até o momento."
+                            : "Nenhuma mensalidade encontrada para o seu cadastro."}
                         </td>
                       </tr>
                     ) : (
@@ -345,27 +362,29 @@ export function GestaoMensalidades() {
                               {m.status_pagamento}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-right">
-                            {m.status_pagamento !== "PAGO" ? (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => alterarStatusPagamento(m, "PAGO")}
-                                className="h-6 px-2 text-[10px] border-emerald-300 text-emerald-700 hover:bg-emerald-50"
-                              >
-                                Dar Baixa
-                              </Button>
-                            ) : (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => alterarStatusPagamento(m, "PENDENTE")}
-                                className="h-6 px-2 text-[10px] border-gray-200 text-muted hover:bg-surface"
-                              >
-                                Estornar
-                              </Button>
-                            )}
-                          </td>
+                          {isAdmin && (
+                            <td className="px-4 py-3 text-right">
+                              {m.status_pagamento !== "PAGO" ? (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => alterarStatusPagamento(m, "PAGO")}
+                                  className="h-6 px-2 text-[10px] border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                                >
+                                  Dar Baixa
+                                </Button>
+                              ) : (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => alterarStatusPagamento(m, "PENDENTE")}
+                                  className="h-6 px-2 text-[10px] border-gray-200 text-muted hover:bg-surface"
+                                >
+                                  Estornar
+                                </Button>
+                              )}
+                            </td>
+                          )}
                         </tr>
                       ))
                     )}

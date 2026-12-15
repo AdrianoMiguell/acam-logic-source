@@ -1,4 +1,6 @@
 import { useState, useMemo } from "react";
+import api from "@/services/api";
+import { useAuth } from "@/contexts/AuthContext";
 import { useConfig } from "@/contexts/ConfigContext";
 import type { ConfiguracaoItem } from "@/types/configuracao";
 import { Button } from "@/components/ui/button";
@@ -27,10 +29,14 @@ import {
   CheckCircle2,
   AlertCircle,
   Image as ImageIcon,
+  Mail,
+  Send,
+  Bell,
 } from "lucide-react";
 
 export function GestaoConfiguracoes() {
   const {
+    configuracoes,
     listaConfigs,
     temaAtual,
     temasDisponiveis,
@@ -40,9 +46,12 @@ export function GestaoConfiguracoes() {
     recarregarConfigs,
     carregando,
   } = useConfig();
+  const { usuario } = useAuth();
 
   // Estados locais
-  const [abaAtiva, setAbaAtiva] = useState<"temas" | "chaves">("temas");
+  const [abaAtiva, setAbaAtiva] = useState<"temas" | "notificacoes" | "chaves">("temas");
+  const [emailTeste, setEmailTeste] = useState(usuario?.email || "");
+  const [enviandoTeste, setEnviandoTeste] = useState(false);
   const [busca, setBusca] = useState("");
   const [feedback, setFeedback] = useState<{ tipo: "sucesso" | "erro"; texto: string } | null>(null);
   const [copiadoChave, setCopiadoChave] = useState<string | null>(null);
@@ -138,6 +147,43 @@ export function GestaoConfiguracoes() {
     setTimeout(() => setCopiadoChave(null), 2000);
   };
 
+  const configBoolAtiva = (chave: string, padrao = true) => {
+    const val = configuracoes[chave];
+    if (val === undefined) return padrao;
+    return ["true", "1", "sim", "yes", "ativo"].includes(val.trim().toLowerCase());
+  };
+
+  const alternarNotificacao = async (chave: string, nome: string, descricao: string) => {
+    const novoValor = configBoolAtiva(chave, true) ? "false" : "true";
+    try {
+      await salvarConfiguracao({ chave, nome, valor: novoValor, descricao });
+      mostrarFeedback(
+        "sucesso",
+        `${nome}: ${novoValor === "true" ? "ativado" : "desativado"}.`
+      );
+    } catch {
+      mostrarFeedback("erro", "Não foi possível atualizar a configuração de notificação.");
+    }
+  };
+
+  const dispararEmailTeste = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEnviandoTeste(true);
+    try {
+      const { data } = await api.post<{ detail: string }>("auth/email/testar/", {
+        email: emailTeste,
+      });
+      mostrarFeedback("sucesso", data.detail || "E-mail de teste enviado!");
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
+        "Falha ao disparar e-mail de teste.";
+      mostrarFeedback("erro", msg);
+    } finally {
+      setEnviandoTeste(false);
+    }
+  };
+
   const configsFiltradas = useMemo(() => {
     if (!busca.trim()) return listaConfigs;
     const termo = busca.toLowerCase();
@@ -194,6 +240,18 @@ export function GestaoConfiguracoes() {
           </button>
           <button
             type="button"
+            onClick={() => setAbaAtiva("notificacoes")}
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+              abaAtiva === "notificacoes"
+                ? "bg-white text-brand shadow-xs"
+                : "text-muted hover:text-ink hover:bg-white/50"
+            }`}
+          >
+            <Bell className="w-3.5 h-3.5" />
+            <span>E-mails & Alertas</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setAbaAtiva("chaves")}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
               abaAtiva === "chaves"
@@ -206,6 +264,133 @@ export function GestaoConfiguracoes() {
           </button>
         </div>
       </div>
+
+      {/* ABA: NOTIFICAÇÕES POR E-MAIL & TESTE */}
+      {abaAtiva === "notificacoes" && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card className="border-gray-200/80 bg-white shadow-xs">
+            <CardHeader className="pb-3 border-b border-gray-100">
+              <CardTitle className="text-base text-ink flex items-center gap-2">
+                <Bell className="w-4 h-4 text-brand" />
+                Disparos Automáticos de E-mail
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Escolha quando o sistema deve enviar avisos por e-mail sobre novas contas e validações.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-4 space-y-4">
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-gray-100 bg-surface/40 p-3.5">
+                <div>
+                  <p className="text-xs font-bold text-ink">
+                    Avisar administradores sobre novas contas
+                  </p>
+                  <p className="text-[11px] text-muted mt-0.5">
+                    Envia um e-mail imediato a todos os administradores quando alguém se cadastra e aguarda validação/vínculo.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    alternarNotificacao(
+                      "notificar_admin_novo_cadastro",
+                      "Notificar Admins por E-mail em Novos Cadastros",
+                      "Envia um e-mail automático para os administradores sempre que uma nova conta se cadastra."
+                    )
+                  }
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                    configBoolAtiva("notificar_admin_novo_cadastro", true)
+                      ? "bg-emerald-600"
+                      : "bg-gray-300"
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition ${
+                      configBoolAtiva("notificar_admin_novo_cadastro", true)
+                        ? "translate-x-5"
+                        : "translate-x-0"
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-gray-100 bg-surface/40 p-3.5">
+                <div>
+                  <p className="text-xs font-bold text-ink">
+                    Avisar usuário no cadastro e na aprovação
+                  </p>
+                  <p className="text-[11px] text-muted mt-0.5">
+                    Confirma ao usuário que o cadastro foi recebido (em análise) e avisa assim que a conta for validada.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    alternarNotificacao(
+                      "notificar_usuario_cadastro",
+                      "Notificar Usuário por E-mail (Cadastro e Validação)",
+                      "Envia e-mail ao usuário confirmando o cadastro e avisando quando a conta é aprovada."
+                    )
+                  }
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                    configBoolAtiva("notificar_usuario_cadastro", true)
+                      ? "bg-emerald-600"
+                      : "bg-gray-300"
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition ${
+                      configBoolAtiva("notificar_usuario_cadastro", true)
+                        ? "translate-x-5"
+                        : "translate-x-0"
+                    }`}
+                  />
+                </button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-gray-200/80 bg-white shadow-xs">
+            <CardHeader className="pb-3 border-b border-gray-100">
+              <CardTitle className="text-base text-ink flex items-center gap-2">
+                <Mail className="w-4 h-4 text-brand" />
+                Testar Envio de E-mail
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Dispare uma mensagem de teste agora para conferir se o serviço de e-mail está operacional.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-4">
+              <form onSubmit={dispararEmailTeste} className="space-y-3">
+                <div className="space-y-1">
+                  <Label htmlFor="email-teste" className="text-xs font-semibold text-ink">
+                    E-mail de destino
+                  </Label>
+                  <Input
+                    id="email-teste"
+                    type="email"
+                    required
+                    placeholder="admin@acam.org"
+                    value={emailTeste}
+                    onChange={(e) => setEmailTeste(e.target.value)}
+                    className="h-9 text-xs"
+                  />
+                </div>
+                <p className="text-[11px] text-muted leading-relaxed">
+                  Em ambiente local (modo console), o conteúdo do e-mail é impresso no terminal do servidor Django. Em produção com SMTP configurado, chega diretamente na caixa de entrada.
+                </p>
+                <Button
+                  type="submit"
+                  disabled={enviandoTeste}
+                  className="bg-brand text-white hover:bg-brand/85 h-9 text-xs font-semibold"
+                >
+                  <Send className="w-3.5 h-3.5 mr-1.5" />
+                  {enviandoTeste ? "Enviando..." : "Disparar E-mail de Teste"}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* ABA 1: GERENCIADOR DE TEMAS VISUAIS */}
       {abaAtiva === "temas" && (

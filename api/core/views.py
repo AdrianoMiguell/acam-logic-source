@@ -13,32 +13,51 @@ from .serializers import (
 )
 from rest_framework.filters import SearchFilter, OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend
+from .permissions import IsAdminOrReadOnly, IsAdminUserCustom, is_admin_user
 
 # CRUDs Padrão
 class SocioViewSet(viewsets.ModelViewSet):
     queryset = Socio.objects.all()
     serializer_class = SocioSerializer
+    permission_classes = [IsAdminOrReadOnly]
 
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_fields = ['status']
     search_fields = ['nome', 'email', 'cpf']
     ordering_fields = ['data_cadastro', 'nome']
 
+    def get_queryset(self):
+        if is_admin_user(self.request.user):
+            return Socio.objects.all()
+        if self.request.user.socio_id:
+            return Socio.objects.filter(id=self.request.user.socio_id)
+        return Socio.objects.none()
+
 class ParceiroViewSet(viewsets.ModelViewSet):
     queryset = Parceiro.objects.all()
     serializer_class = ParceiroSerializer
+    permission_classes = [IsAdminOrReadOnly]
     search_fields = ['nome_empresa', 'ramo_atividade']
 
 class BeneficioViewSet(viewsets.ModelViewSet):
     queryset = Beneficio.objects.all()
     serializer_class = BeneficioSerializer
+    permission_classes = [IsAdminOrReadOnly]
     filterset_fields = ['parceiro']
 
 class MensalidadeViewSet(viewsets.ModelViewSet):
     queryset = Mensalidade.objects.all()
     serializer_class = MensalidadeSerializer
+    permission_classes = [IsAdminOrReadOnly]
     filterset_fields = ['status_pagamento', 'socio']
     ordering_fields = ['mes_referencia', 'status_pagamento']
+
+    def get_queryset(self):
+        if is_admin_user(self.request.user):
+            return Mensalidade.objects.all()
+        if self.request.user.socio_id:
+            return Mensalidade.objects.filter(socio_id=self.request.user.socio_id)
+        return Mensalidade.objects.none()
 
 
 class ConfiguracaoViewSet(viewsets.ModelViewSet):
@@ -52,7 +71,7 @@ class ConfiguracaoViewSet(viewsets.ModelViewSet):
         # Permite leitura pública de configurações (ex: tema ativo no frontend)
         if self.action in ['list', 'retrieve', 'mapa', 'por_chave'] and self.request.method == 'GET':
             return [AllowAny()]
-        return [IsAuthenticated()]
+        return [IsAdminUserCustom()]
 
     @action(detail=False, methods=['get'])
     def mapa(self, request):
@@ -91,37 +110,59 @@ class ConfiguracaoViewSet(viewsets.ModelViewSet):
 
 # Endpoint Customizado para o Dashboard de Apresentação
 class DashboardAssociacaoView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request, format=None):
-        # 1. Quantidade de Sócios
-        total_socios = Socio.objects.count()
-        socios_ativos = Socio.objects.filter(status='ATIVO').count()
-        
-        # 2. Informações sobre a associação (Dados institucionais)
         sobre_associacao = {
             "nome": "Associação Comunitária da Agrovila Massangano",
+            "missao": "Promover o bem-estar, integração e o desenvolvimento socioeconômico dos moradores da Agrovila Massangano.",
             "missão": "Promover o bem-estar, integração e o desenvolvimento socioeconômico dos moradores da Agrovila Massangano.",
             "localizacao": "Agrovila Massangano, Petrolina - PE",
             "total_parceiros_medicos": Parceiro.objects.count()
         }
-        
-        # 3. Média e Indicadores da Comunidade (Simulação com base nos cadastros atuais)
-        # Nota: Você pode evoluir o modelo de Sócios para incluir 'data_nascimento' ou 'renda' no futuro para médias mais complexas
-        media_comunidade = {
-            "novos_socios_este_mes": Socio.objects.filter(data_cadastro__month=10).count(), # Mês corrente
-            "taxa_adesao_ativa_percentual": round((socios_ativos / total_socios * 100), 2) if total_socios > 0 else 0
-        }
-        
-        # Retorno unificado para o front-end alimentar os gráficos/cards
+
+        if is_admin_user(request.user):
+            total_socios = Socio.objects.count()
+            socios_ativos = Socio.objects.filter(status='ATIVO').count()
+            media_comunidade = {
+                "novos_socios_este_mes": Socio.objects.filter(data_cadastro__month=10).count(),
+                "taxa_adesao_ativa_percentual": round((socios_ativos / total_socios * 100), 2) if total_socios > 0 else 0
+            }
+            dados_dashboard = {
+                "socios_indicadores": {
+                    "total": total_socios,
+                    "ativos": socios_ativos,
+                    "inativos": total_socios - socios_ativos
+                },
+                "sobre": sobre_associacao,
+                "metricas_comunidade": media_comunidade
+            }
+            return Response(dados_dashboard, status=status.HTTP_200_OK)
+
+        # Para sócios não-administradores: apenas seus próprios indicadores e dados institucionais
+        socio = getattr(request.user, 'socio', None)
+        if socio is not None:
+            mensalidades_qs = Mensalidade.objects.filter(socio=socio)
+            pagas = mensalidades_qs.filter(status_pagamento='PAGO').count()
+            pendentes = mensalidades_qs.exclude(status_pagamento='PAGO').count()
+            socio_status = socio.status
+        else:
+            pagas = 0
+            pendentes = 0
+            socio_status = None
+
         dados_dashboard = {
-            "socios_indicadores": {
-                "total": total_socios,
-                "ativos": socios_ativos,
-                "inativos": total_socios - socios_ativos
-            },
             "sobre": sobre_associacao,
-            "metricas_comunidade": media_comunidade
+            "meu_resumo": {
+                "vinculado": socio is not None,
+                "socio_status": socio_status,
+                "mensalidades_pagas": pagas,
+                "mensalidades_pendentes": pendentes,
+                "total_beneficios": Beneficio.objects.count(),
+                "status_solicitacao": getattr(request.user, 'status_solicitacao', 'PENDENTE'),
+                "recusas_count": getattr(request.user, 'recusas_count', 0),
+                "segundos_para_reenvio": getattr(request.user, 'segundos_para_reenvio', 0),
+                "proxima_solicitacao_em": getattr(request.user, 'proxima_solicitacao_em', None),
+            }
         }
-        
         return Response(dados_dashboard, status=status.HTTP_200_OK)

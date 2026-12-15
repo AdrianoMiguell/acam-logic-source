@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { Navbar } from "./components/Navbar";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,7 +53,7 @@ function HeroSection() {
       className="relative flex flex-col items-center justify-center gap-6 px-4 py-18 md:py-24 text-center"
     >
       {/* Fundo decorativo sutil */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-bg-brand-light to-transparent opacity-60" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-light to-transparent opacity-60" />
 
       {/* Logo da ACAM centralizada na hero */}
       <img
@@ -76,13 +77,15 @@ function HeroSection() {
       </p>
 
       <div className="flex flex-wrap justify-center gap-3 mt-2">
-        <Button
-          variant="default"
-          size="lg"
-          className="bg-brand text-white hover:bg-brand/80"
-        >
-          Quero me associar
-        </Button>
+        <Link to="/cadastro">
+          <Button
+            variant="default"
+            size="lg"
+            className="bg-brand text-white hover:bg-brand/80"
+          >
+            Quero me associar
+          </Button>
+        </Link>
         <a href="#sobre">
           <Button
             variant="outline"

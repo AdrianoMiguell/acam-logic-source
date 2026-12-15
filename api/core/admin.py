@@ -14,10 +14,11 @@ class UsuarioCustomAdmin(UserAdmin):
     search_fields = ['username', 'email']
     fieldsets = (
         (None, {'fields': ('email', 'password')}),
-        ('Informações Pessoais', {'fields': ('username',)}),
+        ('Informações Pessoais', {'fields': ('first_name', 'last_name', 'username', 'cpf', 'data_nascimento')}),
+        ('Localização', {'fields': ('cep', 'estado', 'cidade', 'bairro', 'rua', 'numero', 'complemento')}),
         ('Permissões', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
         ('Datas Importantes', {'fields': ('last_login', 'date_joined')}),
-        ('Perfil ACAM', {'fields': ('perfil', 'socio')}),
+        ('Perfil ACAM', {'fields': ('perfil', 'socio', 'status_solicitacao', 'recusas_count', 'proxima_solicitacao_em')}),
     )
     add_fieldsets = (
         (None, {

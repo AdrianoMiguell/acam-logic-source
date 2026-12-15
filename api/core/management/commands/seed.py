@@ -35,11 +35,25 @@ CONFIGURACOES_BASE = [
         "valor": "Associação Comunitária da Agrovila Massangano",
         "descricao": "Identificação oficial da associação comunitária",
     },
+    {
+        "chave": "notificar_admin_novo_cadastro",
+        "nome": "Notificar Admins por E-mail em Novos Cadastros",
+        "valor": "true",
+        "descricao": "Envia um e-mail automático para os administradores sempre que uma nova conta se cadastra e aguarda validação/vínculo.",
+    },
+    {
+        "chave": "notificar_usuario_cadastro",
+        "nome": "Notificar Usuário por E-mail (Cadastro e Validação)",
+        "valor": "true",
+        "descricao": "Envia e-mail ao usuário confirmando o recebimento do cadastro e avisando quando a conta é aprovada.",
+    },
 ]
 
 USUARIOS = [
     {
         "username": "admin",
+        "first_name": "Administrador",
+        "last_name": "ACAM",
         "email": "admin@acam.org",
         "password": "admin123",
         "perfil": "ADMIN",
@@ -48,6 +62,8 @@ USUARIOS = [
     },
     {
         "username": "socio.teste",
+        "first_name": "Sócio",
+        "last_name": "de Teste",
         "email": "socio@acam.org",
         "password": "socio123",
         "perfil": "SOCIO",
@@ -171,8 +187,11 @@ class Command(BaseCommand):
             user = User.objects.create_user(
                 username=username,
                 email=dados["email"],
+                first_name=dados.get("first_name", ""),
+                last_name=dados.get("last_name", ""),
                 password=dados["password"],
                 perfil=dados["perfil"],
+                status_solicitacao="APROVADO" if dados["perfil"] == "ADMIN" else "PENDENTE",
                 is_staff=dados["is_staff"],
                 is_superuser=dados["is_superuser"],
             )
@@ -249,7 +268,7 @@ class Command(BaseCommand):
         self.stdout.write("  Sócio de teste:")
         self.stdout.write("    usuário : socio.teste")
         self.stdout.write("    senha   : socio@123")
-        self.stdout.write("    perfil  : SOCIO (acessa /portal)")
+        self.stdout.write("    perfil  : SOCIO (acessa /dashboard)")
         self.stdout.write(self.style.HTTP_INFO("─" * 50))
         self.stdout.write(self.style.WARNING("  ⚠️  Troque as senhas em produção!"))
         self.stdout.write(self.style.HTTP_INFO("─" * 50 + "\n"))
