@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import api from "@/services/api";
 import { Button } from "@/components/ui/button";
+import { HelpTip } from "@/components/ui/help-tip";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Bell, UserCheck, Link2, ArrowRight, CheckCircle2, XCircle } from "lucide-react";
+import { Bell, UserCheck, Link2, ArrowRight, CheckCircle2, XCircle, Sparkles, Loader2, UserCog } from "lucide-react";
 
 export interface ResumoPendencias {
   aguardando_validacao_count: number;
@@ -20,6 +20,7 @@ export interface ResumoPendencias {
     nome_completo: string;
     email: string;
     cpf?: string | null;
+    telefone?: string;
     bairro?: string;
     date_joined?: string;
   }[];
@@ -28,6 +29,7 @@ export interface ResumoPendencias {
     nome_completo: string;
     email: string;
     cpf?: string | null;
+    telefone?: string;
   }[];
 }
 
@@ -50,6 +52,7 @@ export function NotificacoesAdmin({
   const [resumo, setResumo] = useState<ResumoPendencias | null>(null);
   const [modalAberto, setModalAberto] = useState(false);
   const [recusandoId, setRecusandoId] = useState<number | null>(null);
+  const [vinculandoId, setVinculandoId] = useState<number | null>(null);
 
   const carregar = useCallback(
     async (exibirAutoPopup = false) => {
@@ -113,6 +116,23 @@ export function NotificacoesAdmin({
     }
   };
 
+  const handleVincularDireto = async (id: number, cpf?: string | null) => {
+    if (!cpf) {
+      handleSelecionar(id);
+      return;
+    }
+    setVinculandoId(id);
+    try {
+      await api.post(`usuarios/${id}/vincular-automatico/`, {});
+      await carregar(false);
+      dispararAtualizacaoUsuarios();
+    } catch {
+      handleSelecionar(id);
+    } finally {
+      setVinculandoId(null);
+    }
+  };
+
   const total = resumo?.total_pendencias ?? 0;
 
   return (
@@ -125,77 +145,96 @@ export function NotificacoesAdmin({
           carregar(false);
           setModalAberto(true);
         }}
-        className="relative h-8 px-2.5 text-xs font-semibold border-0 bg-white/15 text-white hover:bg-white/25"
+        className="relative h-7 px-2.5 text-[11px] font-semibold border-0 bg-white/15 text-white hover:bg-white/25 hover:text-white"
         title="Notificações e solicitações pendentes"
       >
         <Bell className="w-3.5 h-3.5" />
-        <span className="hidden sm:inline ml-1.5">Solicitações</span>
+        <span className="hidden sm:inline ml-1">Solicitações</span>
         {total > 0 && (
-          <span className="ml-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-amber-400 text-gray-900 text-[10px] font-extrabold shadow-xs animate-pulse">
+          <span className="ml-1 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-amber-400 text-gray-900 text-[10px] font-extrabold shadow-xs animate-pulse">
             {total}
           </span>
         )}
       </Button>
 
       <Dialog open={modalAberto} onOpenChange={setModalAberto}>
-        <DialogContent className="sm:max-w-lg bg-white">
+        <DialogContent className="sm:max-w-md bg-white">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-ink">
-              <Bell className="w-5 h-5 text-brand" />
-              Solicitações & Pendências de Contas
+            <DialogTitle className="flex items-center gap-1.5 text-ink">
+              <Bell className="w-4 h-4 text-brand shrink-0" />
+              <span>Solicitações & Pendências</span>
+              <HelpTip
+                content={
+                  <>
+                    Clique em <strong>Vincular</strong> para criar o sócio automaticamente com os dados da conta, no ícone de engrenagem para definir cargos/permissões ou em <strong>Recusar</strong> para retirar da fila sem apagar a conta.
+                  </>
+                }
+              />
             </DialogTitle>
-            <DialogDescription className="text-xs text-muted">
-              Clique em <strong>Vincular / Validar</strong> para configurar a conta ou em <strong>Recusar</strong> para retirar da fila sem excluir a conta.
-            </DialogDescription>
           </DialogHeader>
 
           {total === 0 ? (
-            <div className="py-6 text-center space-y-2">
-              <CheckCircle2 className="w-10 h-10 text-forest mx-auto" />
-              <p className="text-sm font-semibold text-ink">Tudo em dia!</p>
-              <p className="text-xs text-muted">
-                Não há novas solicitações de cadastro nem contas aguardando vínculo no momento.
+            <div className="py-3.5 text-center space-y-1">
+              <CheckCircle2 className="w-7 h-7 text-forest mx-auto" />
+              <p className="text-xs font-semibold text-ink">Tudo em dia!</p>
+              <p className="text-[11px] text-muted">
+                Não há novas solicitações nem contas aguardando vínculo.
               </p>
             </div>
           ) : (
-            <div className="space-y-4 py-1 max-h-[60vh] overflow-y-auto">
+            <div className="space-y-2.5 max-h-[55vh] overflow-y-auto">
               {/* Novas solicitações aguardando aprovação */}
               {(resumo?.aguardando_validacao_count ?? 0) > 0 && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 space-y-2.5">
+                <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-2.5 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1.5 text-xs font-bold text-amber-900">
-                      <UserCheck className="w-4 h-4 text-amber-600" />
-                      Novas contas aguardando validação
+                      <UserCheck className="w-3.5 h-3.5 text-amber-600" />
+                      Aguardando validação
                     </span>
-                    <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                    <span className="rounded-full bg-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
                       {resumo?.aguardando_validacao_count}
                     </span>
                   </div>
                   <ul className="divide-y divide-amber-200/60 text-xs">
                     {resumo?.recentes_aguardando.map((u) => (
-                      <li key={u.id} className="py-2 flex items-center justify-between gap-2">
+                      <li key={u.id} className="py-1.5 flex items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="font-semibold text-gray-900 truncate">{u.nome_completo}</p>
-                          <p className="text-[11px] text-gray-600 truncate">
-                            {u.email} {u.bairro ? `· ${u.bairro}` : ""}
+                          <p className="font-semibold text-gray-900 truncate leading-snug">{u.nome_completo}</p>
+                          <p className="text-[10.5px] text-gray-600 truncate">
+                            {u.email} {u.telefone ? `· ${u.telefone}` : ""}
                           </p>
                         </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            disabled={vinculandoId === u.id}
+                            onClick={() => handleVincularDireto(u.id, u.cpf)}
+                            title="Criar sócio automaticamente com os dados desta conta e ativar acesso"
+                            className="cursor-pointer inline-flex items-center gap-1 text-[10.5px] font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 transition-colors disabled:opacity-50"
+                          >
+                            {vinculandoId === u.id ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Sparkles className="w-3 h-3" />
+                            )}
+                            Vincular
+                          </button>
                           <button
                             type="button"
                             onClick={() => handleSelecionar(u.id)}
-                            className="cursor-pointer text-[11px] font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-md border border-emerald-300 transition-colors"
+                            title="Definir cargo/status na associação ou permissão"
+                            className="cursor-pointer inline-flex items-center justify-center text-gray-700 bg-white hover:bg-gray-50 p-1 rounded border border-gray-200 transition-colors"
                           >
-                            Validar & Vincular
+                            <UserCog className="w-3 h-3" />
                           </button>
                           <button
                             type="button"
                             disabled={recusandoId === u.id}
                             onClick={() => handleRecusarDireto(u.id, u.nome_completo)}
                             title="Recusar solicitação (remove da fila sem apagar a conta)"
-                            className="cursor-pointer inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 bg-white hover:bg-rose-50 px-2 py-1 rounded-md border border-rose-200 transition-colors disabled:opacity-50"
+                            className="cursor-pointer inline-flex items-center gap-1 text-[10.5px] font-medium text-rose-700 bg-white hover:bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 transition-colors disabled:opacity-50"
                           >
-                            <XCircle className="w-3 h-3" /> Recusar
+                            <XCircle className="w-3 h-3" />
                           </button>
                         </div>
                       </li>
@@ -206,39 +245,56 @@ export function NotificacoesAdmin({
 
               {/* Contas ativas aguardando vínculo com Socio */}
               {(resumo?.sem_vinculo_socio_count ?? 0) > 0 && (
-                <div className="rounded-xl border border-brand-light bg-surface/60 p-3.5 space-y-2.5">
+                <div className="rounded-lg border border-brand-light bg-surface/60 p-2.5 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1.5 text-xs font-bold text-ink">
-                      <Link2 className="w-4 h-4 text-brand" />
-                      Contas ativas aguardando vínculo com sócio
+                      <Link2 className="w-3.5 h-3.5 text-brand" />
+                      Contas ativas sem vínculo
                     </span>
-                    <span className="rounded-full bg-brand-light px-2 py-0.5 text-[11px] font-bold text-brand">
+                    <span className="rounded-full bg-brand-light px-1.5 py-0.5 text-[10px] font-bold text-brand">
                       {resumo?.sem_vinculo_socio_count}
                     </span>
                   </div>
                   <ul className="divide-y divide-gray-200/70 text-xs">
                     {resumo?.recentes_sem_vinculo.map((u) => (
-                      <li key={u.id} className="py-2 flex items-center justify-between gap-2">
+                      <li key={u.id} className="py-1.5 flex items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="font-semibold text-ink truncate">{u.nome_completo}</p>
-                          <p className="text-[11px] text-muted truncate">{u.email}</p>
+                          <p className="font-semibold text-ink truncate leading-snug">{u.nome_completo}</p>
+                          <p className="text-[10.5px] text-muted truncate">
+                            {u.email} {u.telefone ? `· ${u.telefone}` : ""}
+                          </p>
                         </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            disabled={vinculandoId === u.id}
+                            onClick={() => handleVincularDireto(u.id, u.cpf)}
+                            title="Criar sócio automaticamente com os dados desta conta"
+                            className="cursor-pointer inline-flex items-center gap-1 text-[10.5px] font-semibold text-brand bg-white hover:bg-brand-light px-2 py-0.5 rounded border border-brand/30 transition-colors disabled:opacity-50"
+                          >
+                            {vinculandoId === u.id ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Sparkles className="w-3 h-3" />
+                            )}
+                            Vincular
+                          </button>
                           <button
                             type="button"
                             onClick={() => handleSelecionar(u.id)}
-                            className="cursor-pointer text-[11px] font-semibold text-brand bg-white hover:bg-brand-light px-2.5 py-1 rounded-md border border-brand/30 transition-colors"
+                            title="Definir cargo/status na associação ou permissão"
+                            className="cursor-pointer inline-flex items-center justify-center text-gray-700 bg-white hover:bg-gray-50 p-1 rounded border border-gray-200 transition-colors"
                           >
-                            Vincular
+                            <UserCog className="w-3 h-3" />
                           </button>
                           <button
                             type="button"
                             disabled={recusandoId === u.id}
                             onClick={() => handleRecusarDireto(u.id, u.nome_completo)}
                             title="Retirar da fila de pendências"
-                            className="cursor-pointer inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 bg-white hover:bg-rose-50 px-2 py-1 rounded-md border border-rose-200 transition-colors disabled:opacity-50"
+                            className="cursor-pointer inline-flex items-center gap-1 text-[10.5px] font-medium text-rose-700 bg-white hover:bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 transition-colors disabled:opacity-50"
                           >
-                            <XCircle className="w-3 h-3" /> Recusar
+                            <XCircle className="w-3 h-3" />
                           </button>
                         </div>
                       </li>
@@ -254,6 +310,7 @@ export function NotificacoesAdmin({
               type="button"
               variant="outline"
               size="sm"
+              className="h-7.5 text-xs"
               onClick={() => setModalAberto(false)}
             >
               Fechar
@@ -262,13 +319,13 @@ export function NotificacoesAdmin({
               <Button
                 type="button"
                 size="sm"
-                className="bg-brand text-white hover:bg-brand/85"
+                className="h-7.5 text-xs bg-brand text-white hover:bg-brand/85"
                 onClick={() => {
                   setModalAberto(false);
                   onIrParaUsuarios();
                 }}
               >
-                Ver Todas as Contas <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                Ver Todas as Contas <ArrowRight className="w-3.5 h-3.5 ml-1" />
               </Button>
             )}
           </DialogFooter>

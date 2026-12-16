@@ -10,8 +10,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  CardDescription,
 } from "@/components/ui/card";
+import { HelpTip } from "@/components/ui/help-tip";
 import {
   Handshake,
   Trash2,
@@ -140,186 +140,176 @@ export function GestaoParceiros() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       {mensagem && (
         <div
-          className={`p-3 rounded-lg text-sm flex items-center gap-2 border ${
+          className={`px-3 py-2 rounded-lg text-xs flex items-center gap-2 border ${
             mensagem.tipo === "sucesso"
               ? "bg-emerald-50 text-emerald-800 border-emerald-200"
               : "bg-red-50 text-red-800 border-red-200"
           }`}
         >
           {mensagem.tipo === "sucesso" ? (
-            <CheckCircle2 className="w-4 h-4" />
+            <CheckCircle2 className="w-3.5 h-3.5" />
           ) : (
-            <AlertCircle className="w-4 h-4" />
+            <AlertCircle className="w-3.5 h-3.5" />
           )}
           <span>{mensagem.texto}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
         {/* Formulário Novo Parceiro (apenas Admin) */}
         {isAdmin && (
-          <div className="lg:col-span-4 space-y-6">
-          <Card className="border border-brand-light bg-white shadow-xs">
-            <CardHeader className="pb-3 border-b border-brand-light">
-              <CardTitle className="text-base font-bold text-ink flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-brand" /> Novo Parceiro /
-                Convênio
-              </CardTitle>
-              <CardDescription className="text-xs text-muted">
-                Empresas parceiras que oferecem vantagens aos sócios
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="pt-4">
-              <form onSubmit={cadastrarParceiro} className="space-y-3">
-                <div className="space-y-1">
-                  <Label
-                    htmlFor="nomeEmpresa"
-                    className="text-xs font-semibold text-ink"
-                  >
-                    Nome da Empresa / Clínica *
-                  </Label>
-                  <Input
-                    id="nomeEmpresa"
-                    required
-                    placeholder="Ex: Clínica São Francisco"
-                    value={nomeEmpresa}
-                    onChange={(e) => setNomeEmpresa(e.target.value)}
-                    className="h-8 text-sm"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <Label
-                    htmlFor="ramo"
-                    className="text-xs font-semibold text-ink"
-                  >
-                    Ramo de Atividade
-                  </Label>
-                  <Input
-                    id="ramo"
-                    placeholder="Ex: Atendimento Médico, Farmácia..."
-                    value={ramoAtividade}
-                    onChange={(e) => setRamoAtividade(e.target.value)}
-                    className="h-8 text-sm"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <Label
-                    htmlFor="telParceiro"
-                    className="text-xs font-semibold text-ink"
-                  >
-                    Telefone de Contato *
-                  </Label>
-                  <Input
-                    id="telParceiro"
-                    required
-                    placeholder="(87) 3861-0000"
-                    value={telefone}
-                    onChange={(e) => setTelefone(e.target.value)}
-                    className="h-8 text-sm"
-                  />
-                </div>
-
-                <Button
-                  type="submit"
-                  disabled={salvando}
-                  className="w-full mt-2 bg-brand text-white hover:bg-brand/80 h-9 text-xs font-semibold"
-                >
-                  {salvando ? "Salvando..." : "Cadastrar Parceiro"}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-
-          {/* Adicionar Benefício a um parceiro selecionado */}
-          {parceiroSelecionado && (
-            <Card className="border border-brand-light bg-surface/50 shadow-xs animate-in fade-in">
-              <CardHeader className="pb-3 border-b border-brand-light">
-                <CardTitle className="text-sm font-bold text-ink flex items-center justify-between">
-                  <span className="flex items-center gap-1.5">
-                    <Gift className="w-4 h-4 text-forest" /> Adicionar Benefício
-                  </span>
-                  <button
-                    onClick={() => setParceiroSelecionado(null)}
-                    // onClick={() => openDialogBeneficios(null)}
-                    className="text-xs text-muted hover:text-ink cursor-pointer"
-                  >
-                    Cancelar
-                  </button>
+          <div className="lg:col-span-4 space-y-3.5">
+            <Card className="py-0 gap-0 border border-brand-light bg-white shadow-xs">
+              <CardHeader className="px-4 py-2.5 border-b border-brand-light">
+                <CardTitle className="text-sm font-bold text-ink flex items-center gap-1.5">
+                  <Building2 className="w-3.5 h-3.5 text-brand" />
+                  <span>Novo Parceiro / Convênio</span>
+                  <HelpTip content="Cadastre empresas, clínicas ou comércios parceiros que oferecem vantagens aos sócios." />
                 </CardTitle>
-                <CardDescription className="text-xs text-muted">
-                  Vincular novo desconto ou benefício para:{" "}
-                  <strong>
-                    {
-                      parceiros.find((p) => p.id === parceiroSelecionado)
-                        ?.nome_empresa
-                    }
-                  </strong>
-                </CardDescription>
               </CardHeader>
-              <CardContent className="pt-3">
-                <form onSubmit={cadastrarBeneficio} className="space-y-3">
+              <CardContent className="px-4 py-3">
+                <form onSubmit={cadastrarParceiro} className="space-y-2.5">
                   <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-ink">
-                      Descrição do Benefício *
+                    <Label
+                      htmlFor="nomeEmpresa"
+                      className="text-xs font-semibold text-ink"
+                    >
+                      Nome da Empresa / Clínica *
                     </Label>
                     <Input
+                      id="nomeEmpresa"
                       required
-                      placeholder="Ex: 20% de desconto em consultas"
-                      value={descricaoBeneficio}
-                      onChange={(e) => setDescricaoBeneficio(e.target.value)}
-                      className="h-8 text-sm"
+                      placeholder="Ex: Clínica São Francisco"
+                      value={nomeEmpresa}
+                      onChange={(e) => setNomeEmpresa(e.target.value)}
+                      className="h-7.5 text-xs"
                     />
                   </div>
+
                   <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-ink">
-                      Regras / Condições
+                    <Label
+                      htmlFor="ramo"
+                      className="text-xs font-semibold text-ink"
+                    >
+                      Ramo de Atividade
                     </Label>
                     <Input
-                      placeholder="Ex: Válido mediante apresentação da carteirinha"
-                      value={regrasBeneficio}
-                      onChange={(e) => setRegrasBeneficio(e.target.value)}
-                      className="h-8 text-sm"
+                      id="ramo"
+                      placeholder="Ex: Atendimento Médico, Farmácia..."
+                      value={ramoAtividade}
+                      onChange={(e) => setRamoAtividade(e.target.value)}
+                      className="h-7.5 text-xs"
                     />
                   </div>
+
+                  <div className="space-y-1">
+                    <Label
+                      htmlFor="telParceiro"
+                      className="text-xs font-semibold text-ink"
+                    >
+                      Telefone de Contato *
+                    </Label>
+                    <Input
+                      id="telParceiro"
+                      required
+                      placeholder="(87) 3861-0000"
+                      value={telefone}
+                      onChange={(e) => setTelefone(e.target.value)}
+                      className="h-7.5 text-xs"
+                    />
+                  </div>
+
                   <Button
                     type="submit"
                     disabled={salvando}
-                    className="w-full bg-forest text-white hover:bg-forest/80 h-8 text-xs font-semibold"
+                    className="w-full mt-1 bg-brand text-white hover:bg-brand/80 h-8 text-xs font-semibold"
                   >
-                    Salvar Benefício
+                    {salvando ? "Salvando..." : "Cadastrar Parceiro"}
                   </Button>
                 </form>
               </CardContent>
             </Card>
-          )}
+
+            {/* Adicionar Benefício a um parceiro selecionado */}
+            {parceiroSelecionado && (
+              <Card className="py-0 gap-0 border border-brand-light bg-surface/50 shadow-xs animate-in fade-in">
+                <CardHeader className="px-4 py-2.5 border-b border-brand-light">
+                  <CardTitle className="text-xs font-bold text-ink flex items-center justify-between">
+                    <span className="flex items-center gap-1.5">
+                      <Gift className="w-3.5 h-3.5 text-forest" /> Adicionar Benefício
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setParceiroSelecionado(null)}
+                      className="text-[11px] text-muted hover:text-ink cursor-pointer"
+                    >
+                      Cancelar
+                    </button>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="px-4 py-3">
+                  <form onSubmit={cadastrarBeneficio} className="space-y-2.5">
+                    <div className="space-y-1">
+                      <Label className="text-xs font-semibold text-ink">
+                        Descrição do Benefício *
+                      </Label>
+                      <Input
+                        required
+                        placeholder="Ex: 20% de desconto em consultas"
+                        value={descricaoBeneficio}
+                        onChange={(e) => setDescricaoBeneficio(e.target.value)}
+                        className="h-7.5 text-xs"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs font-semibold text-ink">
+                        Regras / Condições
+                      </Label>
+                      <Input
+                        placeholder="Ex: Válido com carteirinha"
+                        value={regrasBeneficio}
+                        onChange={(e) => setRegrasBeneficio(e.target.value)}
+                        className="h-7.5 text-xs"
+                      />
+                    </div>
+                    <Button
+                      type="submit"
+                      disabled={salvando}
+                      className="w-full bg-forest text-white hover:bg-forest/80 h-7.5 text-xs font-semibold"
+                    >
+                      Salvar Benefício
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            )}
           </div>
         )}
 
         {/* Lista de Parceiros e seus Benefícios */}
         <div className={isAdmin ? "lg:col-span-8" : "lg:col-span-12"}>
-          <Card className="border border-brand-light bg-white shadow-xs">
-            <CardHeader className="border-b border-brand-light pb-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-base font-bold text-ink">
-                    Parceiros Credenciados e Benefícios
-                  </CardTitle>
-                  <CardDescription className="text-xs text-muted">
-                    {isAdmin
-                      ? "Gestão de convênios, vantagens e parcerias comerciais da ACAM"
-                      : "Convênios, descontos e benefícios disponíveis para sócios (somente leitura)"}
-                  </CardDescription>
-                </div>
+          <Card className="py-0 gap-0 border border-brand-light bg-white shadow-xs">
+            <CardHeader className="border-b border-brand-light px-4 py-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-sm font-bold text-ink flex items-center gap-1.5">
+                  <span>Parceiros Credenciados e Benefícios</span>
+                  <HelpTip
+                    content={
+                      isAdmin
+                        ? "Gestão de convênios, vantagens e parcerias comerciais da ACAM."
+                        : "Convênios, descontos e benefícios disponíveis para sócios (somente leitura)."
+                    }
+                  />
+                </CardTitle>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={carregarParceiros}
-                  className="h-8 px-2 border-brand-light text-brand"
+                  className="h-7 px-2 border-brand-light text-brand"
+                  title="Atualizar lista"
                 >
                   <RefreshCw
                     className={`w-3.5 h-3.5 ${carregando ? "animate-spin" : ""}`}
@@ -328,40 +318,38 @@ export function GestaoParceiros() {
               </div>
             </CardHeader>
 
-            <CardContent className="p-4">
+            <CardContent className="p-3">
               {carregando ? (
-                <p className="py-8 text-center text-muted text-xs">
+                <p className="py-6 text-center text-muted text-xs">
                   Carregando parceiros...
                 </p>
               ) : parceiros.length === 0 ? (
-                <div className="text-center py-10 text-muted space-y-2">
-                  <Handshake className="w-8 h-8 mx-auto text-brand-light stroke-1" />
+                <div className="text-center py-6 text-muted space-y-1.5">
+                  <Handshake className="w-6 h-6 mx-auto text-brand-light stroke-1" />
                   <p className="text-xs">Nenhum parceiro cadastrado ainda.</p>
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-2.5">
                   {parceiros.map((p) => (
                     <div
                       key={p.id}
-                      className="p-4 rounded-lg border border-brand-light/80 bg-surface/30 hover:bg-surface/60 transition-colors"
+                      className="p-3 rounded-lg border border-brand-light/80 bg-surface/30 hover:bg-surface/60 transition-colors"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-brand-light/50">
-                        <div>
-                          <h4 className="font-bold text-sm text-ink">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h4 className="font-bold text-xs text-ink">
                             {p.nome_empresa}
                           </h4>
-                          <div className="flex items-center gap-3 text-xs text-muted mt-0.5">
-                            <span className="bg-brand-light text-brand font-medium px-2 py-0.5 rounded-full text-[10px]">
-                              {p.ramo_atividade}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Phone className="w-3 h-3 text-forest" />{" "}
-                              {p.telefone}
-                            </span>
-                          </div>
+                          <span className="bg-brand-light text-brand font-medium px-2 py-0.5 rounded-full text-[10px]">
+                            {p.ramo_atividade}
+                          </span>
+                          <span className="flex items-center gap-1 text-[11px] text-muted">
+                            <Phone className="w-3 h-3 text-forest" />{" "}
+                            {p.telefone}
+                          </span>
                         </div>
                         {isAdmin && (
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5">
                             {p.id && (
                               <DialogNovoBeneficio
                                 parceiro={p}
@@ -371,11 +359,12 @@ export function GestaoParceiros() {
                             )}
                             <Button
                               variant="outline"
-                              size="sm"
+                              size="xs"
                               onClick={() =>
                                 p.id && excluirParceiro(p.id, p.nome_empresa)
                               }
-                              className="h-7 px-2 text-xs border-brand-light text-red-600 hover:bg-red-50 hover:border-red-200"
+                              className="h-6.5 px-1.5 text-xs border-brand-light text-red-600 hover:bg-red-50 hover:border-red-200"
+                              title="Excluir parceiro"
                             >
                               <Trash2 className="w-3 h-3" />
                             </Button>
@@ -384,28 +373,25 @@ export function GestaoParceiros() {
                       </div>
 
                       {/* Benefícios vinculados */}
-                      <div className="mt-3">
-                        <p className="text-[11px] font-semibold text-muted uppercase tracking-wider mb-1.5">
-                          Benefícios Ofertados
-                        </p>
+                      <div className="mt-2">
                         {!p.beneficios || p.beneficios.length === 0 ? (
-                          <p className="text-xs text-muted italic">
+                          <p className="text-[11px] text-muted italic">
                             Nenhum benefício associado ainda.
                           </p>
                         ) : (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                             {p.beneficios.map((b) => (
                               <div
                                 key={b.id}
-                                className="p-2 rounded bg-white border border-brand-light flex items-start justify-between gap-2"
+                                className="px-2.5 py-1.5 rounded bg-white border border-brand-light flex items-start justify-between gap-2"
                               >
-                                <div className="text-xs">
-                                  <p className="font-semibold text-ink flex items-center gap-1">
+                                <div className="text-xs min-w-0">
+                                  <p className="font-semibold text-ink flex items-center gap-1 leading-snug">
                                     <Gift className="w-3 h-3 text-forest shrink-0" />
-                                    {b.descricao}
+                                    <span>{b.descricao}</span>
                                   </p>
                                   {b.regras && (
-                                    <p className="text-[11px] text-muted mt-0.5">
+                                    <p className="text-[10.5px] text-muted mt-0.5 leading-snug">
                                       {b.regras}
                                     </p>
                                   )}
@@ -414,7 +400,7 @@ export function GestaoParceiros() {
                                   <button
                                     type="button"
                                     onClick={() => b.id && excluirBeneficio(b.id)}
-                                    className="text-muted hover:text-red-600 cursor-pointer p-0.5"
+                                    className="text-muted hover:text-red-600 cursor-pointer p-0.5 shrink-0"
                                     title="Remover benefício"
                                   >
                                     <Trash2 className="w-3 h-3" />

@@ -4,10 +4,19 @@ export interface Socio {
   cpf: string;
   email?: string | null;
   telefone?: string | null;
+  data_nascimento?: string | null;
+  cep?: string;
+  estado?: string;
+  cidade?: string;
+  bairro?: string;
+  rua?: string;
+  numero?: string;
+  complemento?: string;
   data_cadastro?: string | null;
   status: "ATIVO" | "INATIVO" | "PENDENTE" | string;
   usuario_vinculado_id?: number | null;
   usuario_vinculado_nome?: string | null;
+  usuario_vinculado_cargo?: string | null;
 }
 
 export interface Beneficio {

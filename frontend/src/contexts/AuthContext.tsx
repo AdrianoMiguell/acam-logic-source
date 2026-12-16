@@ -10,6 +10,7 @@ export interface Usuario extends DadosPessoais {
   last_name?: string;
   nome_completo: string;
   perfil: 'ADMIN' | 'SOCIO';
+  cargo_associacao?: string;
   socio_id: number | null;
   socio_nome?: string | null;
   status_solicitacao?: StatusSolicitacao;

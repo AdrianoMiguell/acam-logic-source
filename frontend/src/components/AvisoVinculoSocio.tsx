@@ -3,10 +3,10 @@ import api from "@/services/api";
 import { useAuth, type Usuario } from "@/contexts/AuthContext";
 import { formatarContagemRegressiva } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
+import { HelpTip } from "@/components/ui/help-tip";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -108,22 +108,23 @@ export function AvisoVinculoSocio() {
     <>
       {/* Banner persistente no topo do Dashboard */}
       {recusado ? (
-        <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50/90 p-4 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-lg bg-rose-100 text-rose-700 shrink-0">
-                <Link2Off className="w-5 h-5" />
+        <div className="mb-3.5 rounded-lg border border-rose-200 bg-rose-50/90 px-3 py-2.5 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="p-1.5 rounded-md bg-rose-100 text-rose-700 shrink-0">
+                <Link2Off className="w-4 h-4" />
               </div>
-              <div className="space-y-0.5">
-                <p className="text-sm font-bold text-rose-900">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <p className="text-xs font-bold text-rose-900">
                   Conta sem vínculo ativo de sócio
                 </p>
-                <p className="text-xs text-rose-800 leading-relaxed">
-                  Sua conta foi desvinculada ou teve a solicitação recusada pela administração.
-                  {restante > 0
-                    ? ` Devido a remoções anteriores, aguarde ${formatarContagemRegressiva(restante)} para solicitar novamente.`
-                    : " Você pode enviar uma nova solicitação de vínculo agora."}
-                </p>
+                <HelpTip
+                  content={
+                    restante > 0
+                      ? `Sua conta foi desvinculada ou recusada. Aguarde ${formatarContagemRegressiva(restante)} para solicitar novamente.`
+                      : "Sua conta foi desvinculada ou recusada pela administração. Você já pode solicitar uma nova análise."
+                  }
+                />
               </div>
             </div>
 
@@ -133,17 +134,17 @@ export function AvisoVinculoSocio() {
                 size="sm"
                 disabled={enviando || restante > 0}
                 onClick={solicitarNovamente}
-                className="bg-rose-700 text-white hover:bg-rose-800 disabled:opacity-60 text-xs font-semibold"
+                className="h-7 px-2.5 bg-rose-700 text-white hover:bg-rose-800 disabled:opacity-60 text-[11px] font-semibold"
               >
                 {restante > 0 ? (
                   <>
-                    <Clock className="w-3.5 h-3.5 mr-1.5" />
+                    <Clock className="w-3 h-3 mr-1" />
                     Aguarde {formatarContagemRegressiva(restante)}
                   </>
                 ) : (
                   <>
-                    <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${enviando ? "animate-spin" : ""}`} />
-                    {enviando ? "Enviando..." : "Solicitar Vínculo Novamente"}
+                    <RefreshCw className={`w-3 h-3 mr-1 ${enviando ? "animate-spin" : ""}`} />
+                    {enviando ? "Enviando..." : "Solicitar Vínculo"}
                   </>
                 )}
               </Button>
@@ -152,7 +153,7 @@ export function AvisoVinculoSocio() {
 
           {feedback && (
             <p
-              className={`mt-2.5 text-xs font-medium flex items-center gap-1.5 ${
+              className={`mt-1.5 text-xs font-medium flex items-center gap-1.5 ${
                 feedback.tipo === "ok" ? "text-emerald-700" : "text-rose-700"
               }`}
             >
@@ -166,43 +167,39 @@ export function AvisoVinculoSocio() {
           )}
         </div>
       ) : (
-        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 flex items-center gap-3 text-xs text-amber-900">
-          <Clock className="w-4 h-4 text-amber-600 shrink-0" />
-          <div>
-            <span className="font-bold">Solicitação de vínculo em análise:</span>{" "}
-            seu pedido está na fila da administração. Assim que um administrador vincular seu cadastro de sócio, seus dados e mensalidades aparecerão automaticamente.
-          </div>
+        <div className="mb-3.5 rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-2 flex items-center gap-2 text-xs text-amber-900">
+          <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+          <span className="font-semibold">Solicitação de vínculo em análise</span>
+          <HelpTip content="Seu pedido está na fila da administração. Assim que um administrador vincular seu cadastro de sócio, seus dados e mensalidades aparecerão automaticamente." />
         </div>
       )}
 
       {/* Popup automático avisando que a conta foi desvinculada / recusada */}
       <Dialog open={popupAberto} onOpenChange={setPopupAberto}>
-        <DialogContent className="sm:max-w-md bg-white">
+        <DialogContent className="sm:max-w-sm bg-white">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-rose-800">
-              <Link2Off className="w-5 h-5 text-rose-600" />
-              Conta Desvinculada / Solicitação Não Aprovada
+            <DialogTitle className="flex items-center gap-1.5 text-rose-800">
+              <Link2Off className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>Conta Sem Vínculo Ativo</span>
+              <HelpTip
+                content={
+                  <>
+                    Enquanto estiver sem vínculo, você ainda pode atualizar seus dados em <strong>Meu Perfil</strong>, mas as informações de associado ficam indisponíveis. A cada nova recusa, o tempo de espera aumenta progressivamente.
+                  </>
+                }
+              />
             </DialogTitle>
-            <DialogDescription className="text-xs text-muted leading-relaxed pt-1">
-              Identificamos que o seu vínculo de sócio foi removido ou sua solicitação não foi aprovada pela administração da ACAM.
-            </DialogDescription>
           </DialogHeader>
 
-          <div className="rounded-xl border border-gray-100 bg-surface/60 p-3.5 space-y-2 text-xs text-gray-700">
-            <p>
-              • Enquanto estiver sem vínculo, você ainda pode atualizar seus dados em{" "}
-              <strong>Meu Perfil</strong>, mas os dados de associado ficam indisponíveis.
+          <div className="space-y-2 text-xs text-gray-700">
+            <p className="leading-snug">
+              Seu vínculo de sócio foi removido ou a solicitação não foi aprovada pela administração da ACAM.
             </p>
-            {(usuario.recusas_count ?? 0) > 1 && (
-              <p className="text-amber-800 font-medium">
-                • Atenção: a cada nova recusa/remoção ({usuario.recusas_count}x até o momento), o tempo de espera para reenviar aumenta progressivamente.
-              </p>
-            )}
             {restante > 0 && (
-              <div className="mt-2 flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-amber-900 font-semibold">
-                <Clock className="w-4 h-4 text-amber-600 shrink-0" />
+              <div className="flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1.5 text-amber-900 font-semibold">
+                <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                 <span>
-                  Liberado para novo envio em: {formatarContagemRegressiva(restante)}
+                  Novo envio em: {formatarContagemRegressiva(restante)}
                 </span>
               </div>
             )}
@@ -219,6 +216,7 @@ export function AvisoVinculoSocio() {
               type="button"
               variant="outline"
               size="sm"
+              className="h-7.5 text-xs"
               onClick={() => setPopupAberto(false)}
             >
               Entendi
@@ -228,16 +226,16 @@ export function AvisoVinculoSocio() {
               size="sm"
               disabled={enviando || restante > 0}
               onClick={solicitarNovamente}
-              className="bg-brand text-white hover:bg-brand/85"
+              className="h-7.5 text-xs bg-brand text-white hover:bg-brand/85"
             >
               {restante > 0 ? (
                 <>
-                  <Clock className="w-3.5 h-3.5 mr-1.5" />
+                  <Clock className="w-3.5 h-3.5 mr-1" />
                   Aguarde {formatarContagemRegressiva(restante)}
                 </>
               ) : (
                 <>
-                  <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${enviando ? "animate-spin" : ""}`} />
+                  <RefreshCw className={`w-3.5 h-3.5 mr-1 ${enviando ? "animate-spin" : ""}`} />
                   {enviando ? "Enviando..." : "Solicitar Novamente"}
                 </>
               )}

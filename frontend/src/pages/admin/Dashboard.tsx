@@ -120,24 +120,24 @@ export function Dashboard({
   const moduloAtual = menuItemsVisiveis.find((m) => m.id === moduloSeguro);
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-surface">
+    <div className="flex h-screen w-full overflow-hidden bg-surface text-xs">
       {/* SIDEBAR DESKTOP */}
-      <aside className="hidden md:flex md:w-64 flex-col bg-white border-r border-gray-200/80 select-none shadow-xs">
+      <aside className="hidden md:flex md:w-56 flex-col bg-white border-r border-gray-200/80 select-none shadow-xs">
         {/* Topo do Menu: Logo ACAM integrado com preenchimento da navbar */}
-        <div className="h-16 px-5 bg-brand border-r border-white/10 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="p-1 rounded-md bg-white/10 flex items-center justify-center">
+        <div className="h-12 px-3.5 bg-brand border-r border-white/10 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2">
+            <div className="p-0.5 rounded bg-white/10 flex items-center justify-center">
               <img
                 src="/images/logo_acam.png"
                 alt="Logo ACAM"
-                className="h-7 w-7 object-contain"
+                className="h-6 w-6 object-contain"
               />
             </div>
             <div>
-              <span className="font-bold text-base text-white tracking-tight leading-none block">
+              <span className="font-bold text-sm text-white tracking-tight leading-none block">
                 ACAM
               </span>
-              <span className="text-[10px] text-white/70 tracking-wider uppercase font-semibold">
+              <span className="text-[9.5px] text-white/75 tracking-wider uppercase font-semibold">
                 {isAdmin ? "Painel do Gestor" : "Painel do Sócio"}
               </span>
             </div>
@@ -145,8 +145,8 @@ export function Dashboard({
         </div>
 
         {/* Itens de Navegação */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          <div className="px-3 mb-2">
+        <nav className="flex-1 px-2.5 py-2.5 space-y-0.5 overflow-y-auto">
+          <div className="px-2.5 mb-1.5">
             <p className="text-[10px] font-bold text-muted uppercase tracking-wider">
               Navegação
             </p>
@@ -161,16 +161,16 @@ export function Dashboard({
                 key={item.id}
                 type="button"
                 onClick={() => setModuloAtivo(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-xs font-semibold transition-all cursor-pointer ${
+                className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left text-xs font-medium transition-all cursor-pointer ${
                   ativo
-                    ? "bg-brand text-white shadow-xs"
+                    ? "bg-brand text-white font-semibold shadow-xs"
                     : "text-muted hover:bg-brand-light hover:text-brand"
                 }`}
               >
                 <Icone
-                  className={`w-4 h-4 shrink-0 ${ativo ? "text-white" : "text-brand"}`}
+                  className={`w-3.5 h-3.5 shrink-0 ${ativo ? "text-white" : "text-brand"}`}
                 />
-                <div className="flex-1 min-w-0 flex items-center justify-between gap-1.5">
+                <div className="flex-1 min-w-0 flex items-center justify-between gap-1">
                   <span className="block truncate">{itemLabel}</span>
                   {item.id === "usuarios" && pendenciasContas > 0 && (
                     <span
@@ -183,7 +183,7 @@ export function Dashboard({
                   )}
                 </div>
                 {ativo && (
-                  <ChevronRight className="w-3.5 h-3.5 text-white/80" />
+                  <ChevronRight className="w-3 h-3 text-white/80" />
                 )}
               </button>
             );
@@ -191,50 +191,38 @@ export function Dashboard({
         </nav>
 
         {/* Rodapé da Sidebar: Usuário logado e Atalhos */}
-        <div className="p-3 border-t border-gray-100 bg-surface/40">
-          <div className="flex items-center gap-2.5 px-2 py-2 mb-2 rounded-md bg-white border border-gray-200/70">
-            <div className="w-8 h-8 rounded-full bg-brand-light flex items-center justify-center text-brand font-bold text-xs shrink-0">
+        <div className="p-2.5 border-t border-gray-100 bg-surface/40">
+          <div className="flex items-center gap-2 px-2 py-1.5 mb-1.5 rounded-md bg-white border border-gray-200/70">
+            <div className="w-7 h-7 rounded-full bg-brand-light flex items-center justify-center text-brand font-bold text-[11px] shrink-0">
               {(usuario?.nome_completo || usuario?.username || "U")[0].toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-bold text-ink truncate leading-tight">
                 {usuario?.nome_completo || usuario?.username}
               </p>
-              <span className="inline-flex items-center gap-1 text-[10px] text-brand font-semibold">
+              <span className="inline-flex items-center gap-1 text-[10px] text-brand font-semibold truncate">
                 {isAdmin ? (
-                  <>
-                    <Shield className="w-2.5 h-2.5" /> Administrador
-                  </>
+                  <Shield className="w-2.5 h-2.5 shrink-0" />
                 ) : (
-                  <>
-                    <User className="w-2.5 h-2.5" /> Sócio
-                  </>
+                  <User className="w-2.5 h-2.5 shrink-0" />
                 )}
+                <span className="truncate">
+                  {usuario?.cargo_associacao || (isAdmin ? "Administrador" : "Sócio")}
+                </span>
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
-            {/* <Link to="/" className="flex-1">
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full h-7 text-[11px] border-gray-200 text-muted hover:text-brand justify-center"
-              >
-                <HomeIcon className="w-3 h-3 mr-1" /> Ir ao Site
-              </Button>
-            </Link> */}
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={logout}
-              className="w-full h-7 px-2 text-[11px] text-white border-red-800 bg-red-600 hover:bg-red-700 hover:text-white"
-              title="Encerrar sessão"
-            >
-              <LogOut className="w-3 h-3" />
-              <span className="">Sair</span>
-            </Button>
-          </div>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={logout}
+            className="w-full h-7 px-2 text-[11px] text-white border-red-800 bg-red-600 hover:bg-red-700 hover:text-white"
+            title="Encerrar sessão"
+          >
+            <LogOut className="w-3 h-3" />
+            <span>Sair</span>
+          </Button>
         </div>
       </aside>
 
@@ -245,17 +233,17 @@ export function Dashboard({
           onClick={() => setMenuMobileAberto(false)}
         >
           <div
-            className="w-64 h-full bg-white flex flex-col p-4 shadow-xl"
+            className="w-56 h-full bg-white flex flex-col p-3 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+            <div className="flex items-center justify-between pb-2.5 border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <img
                   src="/images/logo_acam.png"
                   alt="Logo"
-                  className="h-8 w-8 object-contain"
+                  className="h-6 w-6 object-contain"
                 />
-                <span className="font-bold text-brand">
+                <span className="font-bold text-xs text-brand">
                   {isAdmin ? "ACAM Admin" : "ACAM Sócio"}
                 </span>
               </div>
@@ -264,11 +252,11 @@ export function Dashboard({
                 onClick={() => setMenuMobileAberto(false)}
                 className="p-1 rounded text-muted hover:text-ink cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <nav className="flex-1 py-4 space-y-1">
+            <nav className="flex-1 py-2.5 space-y-0.5">
               {menuItemsVisiveis.map((item) => {
                 const ativo = moduloSeguro === item.id;
                 const Icone = item.icon;
@@ -281,27 +269,27 @@ export function Dashboard({
                       setModuloAtivo(item.id);
                       setMenuMobileAberto(false);
                     }}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-xs font-semibold ${
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left text-xs font-medium ${
                       ativo
-                        ? "bg-brand text-white"
+                        ? "bg-brand text-white font-semibold"
                         : "text-muted hover:bg-brand-light"
                     }`}
                   >
-                    <Icone className="w-4 h-4 shrink-0" />
+                    <Icone className="w-3.5 h-3.5 shrink-0" />
                     <span>{itemLabel}</span>
                   </button>
                 );
               })}
             </nav>
 
-            <div className="pt-3 border-t border-gray-100">
+            <div className="pt-2.5 border-t border-gray-100">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={logout}
-                className="w-full text-red-600 border-gray-200 h-8 text-xs"
+                className="w-full text-red-600 border-gray-200 h-7 text-xs"
               >
-                <LogOut className="w-3.5 h-3.5 mr-1" /> Sair da Conta
+                <LogOut className="w-3 h-3 mr-1" /> Sair da Conta
               </Button>
             </div>
           </div>
@@ -310,27 +298,28 @@ export function Dashboard({
 
       {/* ÁREA DE CONTEÚDO PRINCIPAL (OCUPA 100% DA LARGURA DISPONÍVEL) */}
       <div className="flex-1 flex flex-col h-full min-w-0 overflow-hidden">
-        {/* HEADER SUPERIOR DO SISTEMA (NAVBAR COM FUNDO PREENCHIDO / FILL) */}
-        <header className="h-16 px-4 md:px-8 bg-brand text-white flex items-center justify-between shrink-0 shadow-sm border-none">
-          <div className="flex items-center gap-3">
+        {/* HEADER SUPERIOR DO SISTEMA (NAVBAR COMPACTA) */}
+        <header className="h-12 px-3.5 md:px-5 bg-brand text-white flex items-center justify-between shrink-0 shadow-xs border-none">
+          <div className="flex items-center gap-2.5 min-w-0">
             <Button
               variant={"ghost"}
+              size="icon-sm"
               onClick={() => setMenuMobileAberto(true)}
               className="md:hidden text-white hover:bg-white/10 hover:text-white"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-4 h-4" />
             </Button>
-            <div>
-              <h1 className="text-base font-bold text-white leading-tight m-0">
+            <div className="flex items-baseline gap-2 min-w-0">
+              <h1 className="text-sm font-bold text-white leading-tight m-0 truncate">
                 {isAdmin ? moduloAtual?.label : (moduloAtual?.socioLabel || moduloAtual?.label)}
               </h1>
-              <p className="text-[11px] text-white/80 m-0 hidden sm:block">
-                {isAdmin ? moduloAtual?.descricao : (moduloAtual?.socioDescricao || moduloAtual?.descricao)}
-              </p>
+              <span className="text-[11px] text-white/75 m-0 hidden sm:inline truncate">
+                · {isAdmin ? moduloAtual?.descricao : (moduloAtual?.socioDescricao || moduloAtual?.descricao)}
+              </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             {isAdmin ? (
               <>
                 <NotificacoesAdmin
@@ -345,27 +334,27 @@ export function Dashboard({
                   variant="outline"
                   size="sm"
                   onClick={() => setModuloAtivo("configuracoes")}
-                  className={`h-8 text-xs font-semibold transition-all border-0 ${
+                  className={`h-7 px-2.5 text-[11px] font-semibold transition-all border-0 ${
                     moduloSeguro === "configuracoes"
                       ? "bg-white text-brand shadow-xs hover:bg-white/90 hover:text-brand"
                       : "bg-white/15 text-white hover:bg-white/25 hover:text-white"
                   }`}
                   title="Configurações"
                 >
-                  <Settings className="w-3.5 h-3.5 mr-1.5" />
+                  <Settings className="w-3.5 h-3.5 sm:mr-1" />
                   <span className="hidden sm:inline">Configurações</span>
                 </Button>
               </>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/15 text-white text-[11px] font-medium">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/15 text-white text-[11px] font-medium">
                 <Lock className="w-3 h-3" /> Somente Visualização
               </span>
             )}
           </div>
         </header>
 
-        {/* CONTEÚDO DINÂMICO ROLÁVEL (SEM LARGURA MÁXIMA RESTRITIVA) */}
-        <main className="flex-1 p-4 md:p-8 overflow-y-auto w-full bg-back-main">
+        {/* CONTEÚDO DINÂMICO ROLÁVEL */}
+        <main className="flex-1 p-3 md:p-5 overflow-y-auto w-full bg-back-main">
           {!isAdmin && <AvisoVinculoSocio />}
           {moduloSeguro === "dashboard" && <VisaoGeralAdmin />}
           {moduloSeguro === "perfil" && usuario && <MeuPerfil />}

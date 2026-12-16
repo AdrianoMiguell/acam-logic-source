@@ -47,6 +47,24 @@ CONFIGURACOES_BASE = [
         "valor": "true",
         "descricao": "Envia e-mail ao usuário confirmando o recebimento do cadastro e avisando quando a conta é aprovada.",
     },
+    {
+        "chave": "contato_email",
+        "nome": "E-mail de Contato (Home)",
+        "valor": "",
+        "descricao": "E-mail institucional exibido na seção de contato da página inicial.",
+    },
+    {
+        "chave": "contato_telefone",
+        "nome": "Telefone / WhatsApp de Contato (Home)",
+        "valor": "",
+        "descricao": "Telefone ou WhatsApp institucional exibido na página inicial.",
+    },
+    {
+        "chave": "contato_endereco",
+        "nome": "Endereço de Contato (Home)",
+        "valor": "",
+        "descricao": "Endereço físico da associação exibido na página inicial.",
+    },
 ]
 
 USUARIOS = [
@@ -57,6 +75,7 @@ USUARIOS = [
         "email": "admin@acam.org",
         "password": "admin123",
         "perfil": "ADMIN",
+        "cargo_associacao": "Apenas Administrador",
         "is_staff": True,
         "is_superuser": True,
     },
@@ -66,7 +85,10 @@ USUARIOS = [
         "last_name": "de Teste",
         "email": "socio@acam.org",
         "password": "socio123",
+        "cpf": "529.982.247-25",
+        "telefone": "(87) 99999-0000",
         "perfil": "SOCIO",
+        "cargo_associacao": "Sócio",
         "is_staff": False,
         "is_superuser": False,
     },
@@ -190,7 +212,13 @@ class Command(BaseCommand):
                 first_name=dados.get("first_name", ""),
                 last_name=dados.get("last_name", ""),
                 password=dados["password"],
+                cpf=dados.get("cpf"),
+                telefone=dados.get("telefone", ""),
                 perfil=dados["perfil"],
+                cargo_associacao=dados.get(
+                    "cargo_associacao",
+                    "Apenas Administrador" if dados["perfil"] == "ADMIN" else "Sócio",
+                ),
                 status_solicitacao="APROVADO" if dados["perfil"] == "ADMIN" else "PENDENTE",
                 is_staff=dados["is_staff"],
                 is_superuser=dados["is_superuser"],

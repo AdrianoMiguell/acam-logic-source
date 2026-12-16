@@ -158,6 +158,32 @@ class UsuarioViewSet(viewsets.ModelViewSet):
         if estava_inativo and user.is_active:
             enviar_email_conta_aprovada(user)
 
+    @action(detail=True, methods=['post'], url_path='vincular-automatico')
+    def vincular_automatico(self, request, pk=None):
+        """
+        Cria automaticamente o registro de Sócio a partir de todos os dados cadastrados na conta,
+        vincula à conta e valida/ativa o acesso em 1 clique.
+        """
+        instance = self.get_object()
+        estava_inativo = not instance.is_active
+        payload = {
+            'is_active': True,
+            'criar_socio_automatico': True,
+        }
+        if 'cargo_associacao' in request.data:
+            payload['cargo_associacao'] = request.data.get('cargo_associacao')
+        if 'cpf_socio' in request.data:
+            payload['cpf_socio'] = request.data.get('cpf_socio')
+        if 'telefone_socio' in request.data:
+            payload['telefone_socio'] = request.data.get('telefone_socio')
+
+        serializer = self.get_serializer(instance, data=payload, partial=True)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        if estava_inativo and user.is_active:
+            enviar_email_conta_aprovada(user)
+        return Response(self.get_serializer(user).data, status=status.HTTP_200_OK)
+
     @action(detail=True, methods=['post'], url_path='recusar')
     def recusar(self, request, pk=None):
         """
@@ -202,7 +228,9 @@ class UsuarioViewSet(viewsets.ModelViewSet):
                     'nome_completo': u.nome_completo,
                     'email': u.email,
                     'cpf': u.cpf,
+                    'telefone': u.telefone,
                     'bairro': u.bairro,
+                    'cargo_associacao': u.cargo_associacao,
                     'date_joined': u.date_joined,
                 }
                 for u in aguardando_qs[:5]
@@ -213,6 +241,8 @@ class UsuarioViewSet(viewsets.ModelViewSet):
                     'nome_completo': u.nome_completo,
                     'email': u.email,
                     'cpf': u.cpf,
+                    'telefone': u.telefone,
+                    'cargo_associacao': u.cargo_associacao,
                 }
                 for u in sem_vinculo_qs[:5]
             ],

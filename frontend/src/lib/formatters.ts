@@ -14,6 +14,18 @@ export function mascararCep(valor: string): string {
   return d.replace(/^(\d{5})(\d)/, "$1-$2");
 }
 
+export function mascararTelefone(valor: string): string {
+  let d = valor.replace(/\D/g, "");
+  if ((d.length === 12 || d.length === 13) && d.startsWith("55")) {
+    d = d.slice(2);
+  }
+  d = d.slice(0, 11);
+  if (d.length <= 2) return d.length ? `(${d}` : "";
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
 /** Retorna apenas a parte "YYYY-MM-DD" -> Date local (sem deslocamento de fuso). */
 function parseData(iso?: string | null): Date | null {
   if (!iso) return null;

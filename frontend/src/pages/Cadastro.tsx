@@ -4,16 +4,17 @@ import api from '../services/api';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { mascararCpf, mascararCep, CIDADE_PADRAO, ESTADO_PADRAO } from '../lib/formatters';
+import { mascararCpf, mascararCep, mascararTelefone, CIDADE_PADRAO, ESTADO_PADRAO } from '../lib/formatters';
 import {
   Eye, EyeOff, AlertCircle, Clock, User, Mail, Lock, IdCard, CalendarDays,
-  MapPin, Home as HomeIcon, Hash, Loader2, Sparkles, ShieldCheck, Gift, Users,
+  MapPin, Home as HomeIcon, Hash, Loader2, Sparkles, ShieldCheck, Gift, Users, Phone,
 } from 'lucide-react';
 
 interface FormData {
   nome_completo: string;
   email: string;
   cpf: string;
+  telefone: string;
   data_nascimento: string;
   cep: string;
   rua: string;
@@ -25,13 +26,13 @@ interface FormData {
 }
 
 const FORM_INICIAL: FormData = {
-  nome_completo: '', email: '', cpf: '', data_nascimento: '',
+  nome_completo: '', email: '', cpf: '', telefone: '', data_nascimento: '',
   cep: '', rua: '', numero: '', complemento: '', bairro: '',
   password: '', password_confirm: '',
 };
 
 const ROTULOS: Record<string, string> = {
-  nome_completo: 'Nome completo', email: 'E-mail', cpf: 'CPF',
+  nome_completo: 'Nome completo', email: 'E-mail', cpf: 'CPF', telefone: 'Telefone / WhatsApp',
   data_nascimento: 'Data de nascimento', cep: 'CEP', rua: 'Rua', numero: 'Número',
   bairro: 'Bairro', password: 'Senha', password_confirm: 'Confirmação de senha',
 };
@@ -123,6 +124,10 @@ export function Cadastro() {
 
     if (form.nome_completo.trim().split(/\s+/).length < 2) {
       setErros({ nome_completo: 'Informe nome e sobrenome.' });
+      return;
+    }
+    if (form.telefone.replace(/\D/g, '').length < 10) {
+      setErros({ telefone: 'Informe o telefone ou WhatsApp com DDD.' });
       return;
     }
     if (form.password !== form.password_confirm) {
@@ -242,16 +247,19 @@ export function Cadastro() {
               </div>
             )}
 
-            <Secao numero={1} titulo="Dados pessoais" descricao="Quem é você?">
+            <Secao numero={1} titulo="Dados pessoais" descricao="Quem é você? Estes dados também formarão sua ficha de sócio.">
               <Campo id="nome_completo" label="Nome completo" icone={User} erro={erros.nome_completo}>
-                <Input id="nome_completo" className={inputCls} placeholder="Ex: João da Silva" value={form.nome_completo} onChange={handleChange('nome_completo')} required autoFocus />
+                <Input id="nome_completo" name="nome_completo" autoComplete="name" className={inputCls} placeholder="Ex: João da Silva" value={form.nome_completo} onChange={handleChange('nome_completo')} required autoFocus />
               </Campo>
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div className="grid sm:grid-cols-3 gap-4">
                 <Campo id="cpf" label="CPF" icone={IdCard} erro={erros.cpf}>
-                  <Input id="cpf" className={inputCls} inputMode="numeric" placeholder="000.000.000-00" value={form.cpf} onChange={handleChange('cpf', mascararCpf)} required />
+                  <Input id="cpf" name="cpf" className={inputCls} inputMode="numeric" placeholder="000.000.000-00" value={form.cpf} onChange={handleChange('cpf', mascararCpf)} required />
+                </Campo>
+                <Campo id="telefone" label="Telefone / WhatsApp" icone={Phone} erro={erros.telefone}>
+                  <Input id="telefone" name="telefone" type="tel" inputMode="tel" autoComplete="tel" className={inputCls} placeholder="(87) 99999-9999" value={form.telefone} onChange={handleChange('telefone', mascararTelefone)} required />
                 </Campo>
                 <Campo id="data_nascimento" label="Data de nascimento" icone={CalendarDays} erro={erros.data_nascimento}>
-                  <Input id="data_nascimento" type="date" className={inputCls} max={new Date().toISOString().split('T')[0]} value={form.data_nascimento} onChange={handleChange('data_nascimento')} required />
+                  <Input id="data_nascimento" name="data_nascimento" type="date" autoComplete="bday" className={inputCls} max={new Date().toISOString().split('T')[0]} value={form.data_nascimento} onChange={handleChange('data_nascimento')} required />
                 </Campo>
               </div>
             </Secao>
@@ -266,43 +274,43 @@ export function Cadastro() {
               <div className="grid sm:grid-cols-3 gap-4">
                 <Campo id="cep" label="CEP" icone={MapPin} erro={erros.cep}
                   dica={buscandoCep ? <span className="inline-flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" /> Buscando endereço...</span> : 'Preenche rua e bairro automaticamente'}>
-                  <Input id="cep" className={inputCls} inputMode="numeric" placeholder="56300-000" value={form.cep}
+                  <Input id="cep" name="cep" autoComplete="postal-code" className={inputCls} inputMode="numeric" placeholder="56300-000" value={form.cep}
                     onChange={e => { const v = mascararCep(e.target.value); atualizar('cep', v); buscarCep(v); }} required />
                 </Campo>
                 <div className="sm:col-span-2">
                   <Campo id="bairro" label="Bairro" icone={HomeIcon} erro={erros.bairro}>
-                    <Input id="bairro" className={inputCls} placeholder="Ex: Massangano" value={form.bairro} onChange={handleChange('bairro')} required />
+                    <Input id="bairro" name="bairro" autoComplete="address-level3" className={inputCls} placeholder="Ex: Massangano" value={form.bairro} onChange={handleChange('bairro')} required />
                   </Campo>
                 </div>
               </div>
               <div className="grid sm:grid-cols-[1fr_120px] gap-4">
                 <Campo id="rua" label="Rua" icone={MapPin} erro={erros.rua}>
-                  <Input id="rua" className={inputCls} placeholder="Nome da rua" value={form.rua} onChange={handleChange('rua')} required />
+                  <Input id="rua" name="rua" autoComplete="address-line1" className={inputCls} placeholder="Nome da rua" value={form.rua} onChange={handleChange('rua')} required />
                 </Campo>
                 <Campo id="numero" label="Número" icone={Hash} erro={erros.numero}>
-                  <Input id="numero" className={inputCls} placeholder="S/N" value={form.numero} onChange={handleChange('numero')} required />
+                  <Input id="numero" name="numero" className={inputCls} placeholder="S/N" value={form.numero} onChange={handleChange('numero')} required />
                 </Campo>
               </div>
               <Campo id="complemento" label="Complemento (opcional)" icone={HomeIcon} erro={erros.complemento}>
-                <Input id="complemento" className={inputCls} placeholder="Casa, apto, ponto de referência..." value={form.complemento} onChange={handleChange('complemento')} />
+                <Input id="complemento" name="complemento" autoComplete="address-line2" className={inputCls} placeholder="Casa, apto, ponto de referência..." value={form.complemento} onChange={handleChange('complemento')} />
               </Campo>
             </Secao>
 
             <Secao numero={3} titulo="Acesso à conta" descricao="Use seu e-mail para entrar no sistema">
               <Campo id="email" label="E-mail" icone={Mail} erro={erros.email}>
-                <Input id="email" type="email" className={inputCls} placeholder="joao@exemplo.com" value={form.email} onChange={handleChange('email')} required />
+                <Input id="email" name="email" type="email" autoComplete="username" spellCheck={false} className={inputCls} placeholder="joao@exemplo.com" value={form.email} onChange={handleChange('email')} required />
               </Campo>
               <div className="grid sm:grid-cols-2 gap-4">
                 <Campo id="password" label="Senha" icone={Lock} erro={erros.password} dica="Mínimo de 6 caracteres">
                   <div className="relative">
-                    <Input id="password" type={showPass ? 'text' : 'password'} className={`${inputCls} pr-10`} value={form.password} onChange={handleChange('password')} required />
-                    <button type="button" onClick={() => setShowPass(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-brand" aria-label="Mostrar senha">
+                    <Input id="password" name="password" type={showPass ? 'text' : 'password'} autoComplete="new-password" minLength={6} className={`${inputCls} pr-10`} value={form.password} onChange={handleChange('password')} required />
+                    <button type="button" onClick={() => setShowPass(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-brand" aria-label="Mostrar senha" aria-pressed={showPass}>
                       {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                 </Campo>
                 <Campo id="password_confirm" label="Confirmar senha" icone={Lock} erro={erros.password_confirm}>
-                  <Input id="password_confirm" type={showPass ? 'text' : 'password'} className={inputCls} value={form.password_confirm} onChange={handleChange('password_confirm')} required />
+                  <Input id="password_confirm" name="password_confirm" type={showPass ? 'text' : 'password'} autoComplete="new-password" minLength={6} className={inputCls} value={form.password_confirm} onChange={handleChange('password_confirm')} required />
                 </Campo>
               </div>
             </Secao>

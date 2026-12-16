@@ -11,7 +11,15 @@ class Socio(models.Model):
     nome = models.CharField(max_length=150)
     cpf = models.CharField(max_length=14, unique=True)
     email = models.EmailField(blank=True, null=True)
-    telefone = models.CharField(max_length=15)
+    telefone = models.CharField(max_length=20)
+    data_nascimento = models.DateField(blank=True, null=True)
+    cep = models.CharField(max_length=9, blank=True, default='')
+    estado = models.CharField(max_length=2, blank=True, default='PE')
+    cidade = models.CharField(max_length=100, blank=True, default='Petrolina')
+    bairro = models.CharField(max_length=100, blank=True, default='')
+    rua = models.CharField(max_length=150, blank=True, default='')
+    numero = models.CharField(max_length=10, blank=True, default='')
+    complemento = models.CharField(max_length=100, blank=True, default='')
     data_cadastro = models.DateField(auto_now_add=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='ATIVO')
 
@@ -67,6 +75,7 @@ class UsuarioCustom(AbstractUser):
 
     # Dados pessoais
     cpf = models.CharField('CPF', max_length=14, unique=True, null=True, blank=True)
+    telefone = models.CharField('Telefone / WhatsApp', max_length=20, blank=True, default='')
     data_nascimento = models.DateField('Data de nascimento', null=True, blank=True)
 
     # Localização (sistema de bairro: Petrolina - PE por padrão)
@@ -94,7 +103,26 @@ class UsuarioCustom(AbstractUser):
         ('APROVADO', 'Aprovado'),
         ('RECUSADO', 'Recusado / Desvinculado'),
     ]
+    CARGOS_PADRAO_ASSOCIACAO = [
+        'Sócio',
+        'Apenas Administrador',
+        'Diretor(a)',
+        'Vice-Diretor(a)',
+        'Presidente',
+        'Vice-Presidente',
+        'Secretário(a)',
+        'Tesoureiro(a)',
+        'Conselheiro(a)',
+        'Coordenador(a)',
+    ]
     perfil = models.CharField(max_length=10, choices=PERFIL_CHOICES, default='SOCIO')
+    cargo_associacao = models.CharField(
+        'Status / Função na associação',
+        max_length=120,
+        blank=True,
+        default='Sócio',
+        help_text='Papel na associação (ex: Sócio, Apenas Administrador, Diretor(a), Responsável por...)',
+    )
     socio = models.OneToOneField(
         Socio,
         on_delete=models.SET_NULL,
@@ -148,6 +176,34 @@ class UsuarioCustom(AbstractUser):
             'socio', 'status_solicitacao', 'recusas_count',
             'ultima_recusa_em', 'proxima_solicitacao_em',
         ])
+
+    def dados_para_socio(self, telefone_fallback: str = '') -> dict:
+        """Retorna todos os dados cadastrais da conta prontos para criar ou sincronizar o Sócio."""
+        return {
+            'nome': self.nome_completo,
+            'email': self.email,
+            'telefone': (self.telefone or telefone_fallback or 'Não informado').strip(),
+            'data_nascimento': self.data_nascimento,
+            'cep': self.cep or '',
+            'estado': self.estado or 'PE',
+            'cidade': self.cidade or 'Petrolina',
+            'bairro': self.bairro or '',
+            'rua': self.rua or '',
+            'numero': self.numero or '',
+            'complemento': self.complemento or '',
+        }
+
+    def sincronizar_dados_socio(self) -> None:
+        """Redireciona e mantém sincronizados os dados da conta no registro de Sócio vinculado."""
+        if not self.socio_id:
+            return
+        socio_obj = self.socio
+        dados = self.dados_para_socio(telefone_fallback=socio_obj.telefone)
+        for campo, valor in dados.items():
+            setattr(socio_obj, campo, valor)
+        if self.cpf:
+            socio_obj.cpf = self.cpf
+        socio_obj.save()
     
     def __str__(self):
         return f"{self.username} ({self.email})"
@@ -156,7 +212,7 @@ class UsuarioCustom(AbstractUser):
 class Configuracao(models.Model):
     chave = models.CharField(max_length=100, unique=True, db_index=True, help_text="Chave identificadora da configuração (ex: tema)")
     nome = models.CharField(max_length=150, blank=True, default="", help_text="Nome legível ou rótulo")
-    valor = models.TextField(help_text="Valor da configuração")
+    valor = models.TextField(blank=True, default="", help_text="Valor da configuração")
     descricao = models.TextField(blank=True, default="", help_text="Descrição de uso da configuração")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

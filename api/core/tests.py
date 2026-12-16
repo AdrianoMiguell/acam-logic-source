@@ -202,6 +202,7 @@ class CadastroEAprovacaoTests(TestCase):
             "password": "secret123",
             "password_confirm": "secret123",
             "cpf": "52998224725",
+            "telefone": "87999112233",
             "data_nascimento": "1990-05-20",
             "cep": "56300000",
             "bairro": "Massangano",
@@ -248,6 +249,8 @@ class CadastroEAprovacaoTests(TestCase):
         self.assertEqual(novo.last_name, "Associado da Silva")
         self.assertRegex(novo.username, r"^novo\d{4,}$")
         self.assertEqual(novo.cpf, "529.982.247-25")
+        self.assertEqual(novo.telefone, "(87) 99911-2233")
+        self.assertEqual(novo.cargo_associacao, "Sócio")
         self.assertEqual(novo.cep, "56300-000")
 
         novo_id = res_reg.data["id"]
@@ -406,6 +409,7 @@ class NotificacoesEmailEPendenciasTests(TestCase):
             "password": "secret123",
             "password_confirm": "secret123",
             "cpf": cpf,
+            "telefone": "(87) 98888-7766",
             "data_nascimento": "1988-03-10",
             "cep": "56300000",
             "bairro": "Massangano",
@@ -548,3 +552,74 @@ class RecusaVinculoECooldownTests(TestCase):
         reenvio2 = self.client.post("/api/auth/solicitar-vinculo/")
         self.assertEqual(reenvio2.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
         self.assertGreater(reenvio2.data["segundos_para_reenvio"], 0)
+
+    def test_vinculo_automatico_1_clique_redireciona_dados_da_conta_e_cargo_associacao(self):
+        # 1. Novo usuário se cadastra com telefone e endereço completos
+        res_reg = self.client.post(
+            "/api/auth/registro/",
+            {
+                "nome_completo": "Adriano Miguel dos Santos",
+                "email": "adriano@acam.org",
+                "password": "secret123",
+                "password_confirm": "secret123",
+                "cpf": "52998224725",
+                "telefone": "+55 87 99123-4567",
+                "data_nascimento": "2004-08-26",
+                "cep": "56300000",
+                "bairro": "Massangano",
+                "rua": "Rua Principal",
+                "numero": "45",
+                "complemento": "Próximo à praça",
+            },
+        )
+        self.assertEqual(res_reg.status_code, status.HTTP_201_CREATED, res_reg.data)
+        user_id = res_reg.data["id"]
+
+        # 2. Admin clica em "Vincular" (1 clique, sem redigitar CPF nem telefone!)
+        self.client.force_authenticate(user=self.admin)
+        res_vinc = self.client.post(f"/api/usuarios/{user_id}/vincular-automatico/", {})
+        self.assertEqual(res_vinc.status_code, status.HTTP_200_OK, res_vinc.data)
+        self.assertTrue(res_vinc.data["is_active"])
+        self.assertIsNotNone(res_vinc.data["socio"])
+
+        # 3. Confere se TODOS os dados da conta foram redirecionados para o Sócio criado
+        socio_criado = Socio.objects.get(pk=res_vinc.data["socio"])
+        self.assertEqual(socio_criado.nome, "Adriano Miguel dos Santos")
+        self.assertEqual(socio_criado.cpf, "529.982.247-25")
+        self.assertEqual(socio_criado.email, "adriano@acam.org")
+        self.assertEqual(socio_criado.telefone, "(87) 99123-4567")
+        self.assertEqual(str(socio_criado.data_nascimento), "2004-08-26")
+        self.assertEqual(socio_criado.cep, "56300-000")
+        self.assertEqual(socio_criado.bairro, "Massangano")
+        self.assertEqual(socio_criado.rua, "Rua Principal")
+        self.assertEqual(socio_criado.numero, "45")
+        self.assertEqual(socio_criado.complemento, "Próximo à praça")
+
+        # 4. Admin define status/função personalizada ("Outros") na associação
+        res_cargo = self.client.patch(
+            f"/api/usuarios/{user_id}/",
+            {"cargo_associacao": "Responsável pelos Esportes"},
+            format="json",
+        )
+        self.assertEqual(res_cargo.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_cargo.data["cargo_associacao"], "Responsável pelos Esportes")
+
+        # 5. Quando o próprio sócio atualiza seu telefone/endereço em Meu Perfil, sincroniza com o Sócio,
+        #    mas não consegue alterar por conta própria o cargo_associacao institucional
+        usuario_obj = User.objects.get(pk=user_id)
+        self.client.force_authenticate(user=usuario_obj)
+        res_me = self.client.patch(
+            "/api/auth/me/",
+            {
+                "telefone": "87988001122",
+                "rua": "Avenida Nova",
+                "cargo_associacao": "Presidente",
+            },
+            format="json",
+        )
+        self.assertEqual(res_me.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_me.data["cargo_associacao"], "Responsável pelos Esportes")
+
+        socio_criado.refresh_from_db()
+        self.assertEqual(socio_criado.telefone, "(87) 98800-1122")
+        self.assertEqual(socio_criado.rua, "Avenida Nova")

@@ -1,7 +1,23 @@
 export type StatusSolicitacao = "PENDENTE" | "APROVADO" | "RECUSADO";
 
+export const OPCOES_CARGO_ASSOCIACAO = [
+  "Sócio",
+  "Administrador",
+  "Diretor(a)",
+  "Vice-Diretor(a)",
+  "Presidente",
+  "Vice-Presidente",
+  "Secretário(a)",
+  "Tesoureiro(a)",
+  "Conselheiro(a)",
+  "Coordenador(a)",
+] as const;
+
+export const VALOR_CARGO_OUTROS = "__OUTROS__";
+
 export interface DadosPessoais {
   cpf?: string | null;
+  telefone?: string;
   data_nascimento?: string | null;
   cep?: string;
   estado?: string;
@@ -20,6 +36,7 @@ export interface UsuarioSistema extends DadosPessoais {
   last_name?: string;
   nome_completo: string;
   perfil: "ADMIN" | "SOCIO";
+  cargo_associacao?: string;
   is_active: boolean;
   is_staff?: boolean;
   socio?: number | null;
@@ -33,6 +50,7 @@ export interface UsuarioSistema extends DadosPessoais {
 
 export interface UsuarioGerenciamentoUpdate {
   perfil?: "ADMIN" | "SOCIO";
+  cargo_associacao?: string;
   is_active?: boolean;
   socio?: number | null;
   criar_socio_automatico?: boolean;

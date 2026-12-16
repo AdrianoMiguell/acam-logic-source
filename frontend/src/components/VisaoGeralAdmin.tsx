@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import api from "@/services/api";
 import { useAuth } from "@/contexts/AuthContext";
 import type { DashboardMetricas } from "@/types/socio";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { HelpTip } from "@/components/ui/help-tip";
 import {
   Users,
   UserCheck,
@@ -45,116 +46,116 @@ export function VisaoGeralAdmin() {
   const mr = metricas?.meu_resumo;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       {/* Cards de Métricas Principais */}
       {isAdmin ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="bg-white border-brand-light shadow-xs">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-muted uppercase">Total Sócios</p>
-                <h3 className="text-2xl font-bold text-ink mt-1">{si?.total ?? 0}</h3>
-                <p className="text-[11px] text-muted mt-1">Cadastrados no sistema</p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <Card className="py-0 gap-0 bg-white border-brand-light shadow-xs">
+            <CardContent className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-muted uppercase tracking-wide truncate">Total Sócios</p>
+                <h3 className="text-xl font-bold text-ink leading-tight mt-0.5">{si?.total ?? 0}</h3>
+                <p className="text-[11px] text-muted mt-0.5 truncate">Cadastrados no sistema</p>
               </div>
-              <div className="w-10 h-10 rounded-full bg-brand-light flex items-center justify-center text-brand">
-                <Users className="w-5 h-5" />
+              <div className="w-8 h-8 rounded-lg bg-brand-light flex items-center justify-center text-brand shrink-0">
+                <Users className="w-4 h-4" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-white border-brand-light shadow-xs">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-forest uppercase">Sócios Ativos</p>
-                <h3 className="text-2xl font-bold text-forest mt-1">{si?.ativos ?? 0}</h3>
-                <p className="text-[11px] text-forest mt-1">
+          <Card className="py-0 gap-0 bg-white border-brand-light shadow-xs">
+            <CardContent className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-forest uppercase tracking-wide truncate">Sócios Ativos</p>
+                <h3 className="text-xl font-bold text-forest leading-tight mt-0.5">{si?.ativos ?? 0}</h3>
+                <p className="text-[11px] text-forest mt-0.5 truncate">
                   {mc?.taxa_adesao_ativa_percentual ?? 0}% de regularidade
                 </p>
               </div>
-              <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-forest">
-                <UserCheck className="w-5 h-5" />
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-forest shrink-0">
+                <UserCheck className="w-4 h-4" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-white border-brand-light shadow-xs">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-muted uppercase">Parceiros Médicos & Convênios</p>
-                <h3 className="text-2xl font-bold text-ink mt-1">{sobre?.total_parceiros_medicos ?? 0}</h3>
-                <p className="text-[11px] text-muted mt-1">Vantagens ativas</p>
+          <Card className="py-0 gap-0 bg-white border-brand-light shadow-xs">
+            <CardContent className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-muted uppercase tracking-wide truncate">Parceiros & Convênios</p>
+                <h3 className="text-xl font-bold text-ink leading-tight mt-0.5">{sobre?.total_parceiros_medicos ?? 0}</h3>
+                <p className="text-[11px] text-muted mt-0.5 truncate">Vantagens ativas</p>
               </div>
-              <div className="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-brand">
-                <Handshake className="w-5 h-5" />
+              <div className="w-8 h-8 rounded-lg bg-surface flex items-center justify-center text-brand shrink-0">
+                <Handshake className="w-4 h-4" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-white border-brand-light shadow-xs">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-gold uppercase">Novos este mês</p>
-                <h3 className="text-2xl font-bold text-gold mt-1">{mc?.novos_socios_este_mes ?? 0}</h3>
-                <p className="text-[11px] text-muted mt-1">Adesões recentes</p>
+          <Card className="py-0 gap-0 bg-white border-brand-light shadow-xs">
+            <CardContent className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-gold uppercase tracking-wide truncate">Novos este mês</p>
+                <h3 className="text-xl font-bold text-gold leading-tight mt-0.5">{mc?.novos_socios_este_mes ?? 0}</h3>
+                <p className="text-[11px] text-muted mt-0.5 truncate">Adesões recentes</p>
               </div>
-              <div className="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center text-gold">
-                <TrendingUp className="w-5 h-5" />
+              <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-gold shrink-0">
+                <TrendingUp className="w-4 h-4" />
               </div>
             </CardContent>
           </Card>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="bg-white border-brand-light shadow-xs">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-muted uppercase">Meu Status</p>
-                <h3 className="text-xl font-bold text-ink mt-1">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <Card className="py-0 gap-0 bg-white border-brand-light shadow-xs">
+            <CardContent className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-muted uppercase tracking-wide truncate">Meu Status</p>
+                <h3 className="text-base font-bold text-ink leading-tight mt-0.5 truncate">
                   {mr?.socio_status ? (mr.socio_status === "ATIVO" ? "Ativo" : "Inativo") : "Não vinculado"}
                 </h3>
-                <p className="text-[11px] text-muted mt-1">Situação cadastral</p>
+                <p className="text-[11px] text-muted mt-0.5 truncate">Situação cadastral</p>
               </div>
-              <div className="w-10 h-10 rounded-full bg-brand-light flex items-center justify-center text-brand">
-                <UserCheck className="w-5 h-5" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-white border-brand-light shadow-xs">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-forest uppercase">Mensalidades Pagas</p>
-                <h3 className="text-2xl font-bold text-forest mt-1">{mr?.mensalidades_pagas ?? 0}</h3>
-                <p className="text-[11px] text-forest mt-1">Contribuições quitadas</p>
-              </div>
-              <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-forest">
-                <CreditCard className="w-5 h-5" />
+              <div className="w-8 h-8 rounded-lg bg-brand-light flex items-center justify-center text-brand shrink-0">
+                <UserCheck className="w-4 h-4" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-white border-brand-light shadow-xs">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-gold uppercase">Pendências</p>
-                <h3 className="text-2xl font-bold text-gold mt-1">{mr?.mensalidades_pendentes ?? 0}</h3>
-                <p className="text-[11px] text-muted mt-1">Pendentes ou em atraso</p>
+          <Card className="py-0 gap-0 bg-white border-brand-light shadow-xs">
+            <CardContent className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-forest uppercase tracking-wide truncate">Mensalidades Pagas</p>
+                <h3 className="text-xl font-bold text-forest leading-tight mt-0.5">{mr?.mensalidades_pagas ?? 0}</h3>
+                <p className="text-[11px] text-forest mt-0.5 truncate">Contribuições quitadas</p>
               </div>
-              <div className="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center text-gold">
-                <Clock className="w-5 h-5" />
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-forest shrink-0">
+                <CreditCard className="w-4 h-4" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-white border-brand-light shadow-xs">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-muted uppercase">Parceiros & Convênios</p>
-                <h3 className="text-2xl font-bold text-ink mt-1">{sobre?.total_parceiros_medicos ?? 0}</h3>
-                <p className="text-[11px] text-muted mt-1">{mr?.total_beneficios ?? 0} benefícios disponíveis</p>
+          <Card className="py-0 gap-0 bg-white border-brand-light shadow-xs">
+            <CardContent className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-gold uppercase tracking-wide truncate">Pendências</p>
+                <h3 className="text-xl font-bold text-gold leading-tight mt-0.5">{mr?.mensalidades_pendentes ?? 0}</h3>
+                <p className="text-[11px] text-muted mt-0.5 truncate">Pendentes ou em atraso</p>
               </div>
-              <div className="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-brand">
-                <Handshake className="w-5 h-5" />
+              <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-gold shrink-0">
+                <Clock className="w-4 h-4" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="py-0 gap-0 bg-white border-brand-light shadow-xs">
+            <CardContent className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-muted uppercase tracking-wide truncate">Parceiros & Convênios</p>
+                <h3 className="text-xl font-bold text-ink leading-tight mt-0.5">{sobre?.total_parceiros_medicos ?? 0}</h3>
+                <p className="text-[11px] text-muted mt-0.5 truncate">{mr?.total_beneficios ?? 0} benefícios disponíveis</p>
+              </div>
+              <div className="w-8 h-8 rounded-lg bg-surface flex items-center justify-center text-brand shrink-0">
+                <Handshake className="w-4 h-4" />
               </div>
             </CardContent>
           </Card>
@@ -162,64 +163,68 @@ export function VisaoGeralAdmin() {
       )}
 
       {/* Seção Institucional & Informações de Apoio */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="border border-brand-light bg-white shadow-xs">
-          <CardHeader className="pb-3 border-b border-brand-light">
-            <CardTitle className="text-base font-bold text-ink flex items-center gap-2">
-              <Building className="w-4 h-4 text-brand" /> Dados Institucionais
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        <Card className="py-0 gap-0 border border-brand-light bg-white shadow-xs">
+          <CardHeader className="px-4 py-2.5 border-b border-brand-light">
+            <CardTitle className="text-sm font-bold text-ink flex items-center gap-1.5">
+              <Building className="w-3.5 h-3.5 text-brand" />
+              <span>Dados Institucionais</span>
+              <HelpTip content="Identificação oficial e missão da entidade comunitária." />
             </CardTitle>
-            <CardDescription className="text-xs text-muted">
-              Identificação da entidade comunitária
-            </CardDescription>
           </CardHeader>
-          <CardContent className="pt-4 space-y-3 text-xs">
+          <CardContent className="px-4 py-3 space-y-2 text-xs">
             <div>
-              <span className="font-semibold text-ink block">Razão / Entidade:</span>
+              <span className="font-semibold text-ink">Razão / Entidade: </span>
               <span className="text-muted">{sobre?.nome}</span>
             </div>
             <div>
               <span className="font-semibold text-ink block">Missão Institucional:</span>
-              <p className="text-muted leading-relaxed mt-0.5">{sobre?.missao}</p>
+              <p className="text-muted leading-snug mt-0.5">{sobre?.missao}</p>
             </div>
-            <div className="flex items-center gap-1.5 text-muted pt-2 border-t border-brand-light/40">
-              <MapPin className="w-3.5 h-3.5 text-brand" />
+            <div className="flex items-center gap-1.5 text-muted pt-1.5 border-t border-brand-light/40 text-[11px]">
+              <MapPin className="w-3.5 h-3.5 text-brand shrink-0" />
               <span>{sobre?.localizacao}</span>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border border-brand-light bg-white shadow-xs">
-          <CardHeader className="pb-3 border-b border-brand-light">
-            <CardTitle className="text-base font-bold text-ink flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-forest" /> {isAdmin ? "Painel de Governança" : "Área do Sócio"}
+        <Card className="py-0 gap-0 border border-brand-light bg-white shadow-xs">
+          <CardHeader className="px-4 py-2.5 border-b border-brand-light">
+            <CardTitle className="text-sm font-bold text-ink flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-forest" />
+              <span>{isAdmin ? "Painel de Governança" : "Área do Sócio"}</span>
+              <HelpTip
+                content={
+                  isAdmin
+                    ? "Atalhos e orientações rápidas para gestão administrativa da ACAM."
+                    : "Orientações rápidas para consultar seus dados, mensalidades e convênios."
+                }
+              />
             </CardTitle>
-            <CardDescription className="text-xs text-muted">
-              {isAdmin ? "Acesso e controles administrativos rápidos" : "Orientações de acesso ao seu painel"}
-            </CardDescription>
           </CardHeader>
-          <CardContent className="pt-4 space-y-2 text-xs text-muted">
+          <CardContent className="px-4 py-3 space-y-1.5 text-xs text-muted leading-snug">
             {isAdmin ? (
               <>
                 <p>
-                  • Use a barra lateral para navegar rapidamente entre os módulos: <strong>Sócios</strong>, <strong>Mensalidades</strong>, <strong>Parceiros</strong> e <strong>Contas & Permissões</strong>.
+                  • Navegue pela barra lateral entre <strong>Sócios</strong>, <strong>Mensalidades</strong>, <strong>Parceiros</strong> e <strong>Contas & Permissões</strong>.
                 </p>
                 <p>
-                  • Para atribuir perfil de administrador a outro sócio, acesse a aba <strong>Contas & Permissões</strong> e clique em <em>Editar</em>.
+                  • Para definir permissões ou cargos, acesse <strong>Contas & Permissões</strong> e clique em <em>Gerenciar</em>.
                 </p>
                 <p>
-                  • O lançamento de mensalidades pode ser realizado de forma individual na aba <strong>Mensalidades</strong> para prestação de contas.
+                  • Lance cobranças individuais na aba <strong>Mensalidades</strong> para prestação de contas.
                 </p>
               </>
             ) : (
               <>
                 <p>
-                  • Acesse <strong>Meus Dados</strong> na barra lateral para consultar suas informações cadastrais de associado.
+                  • Em <strong>Meus Dados</strong>, consulte suas informações cadastrais de associado.
                 </p>
                 <p>
-                  • Em <strong>Minhas Mensalidades</strong>, você acompanha seu histórico de pagamentos e pendências junto à associação.
+                  • Em <strong>Minhas Mensalidades</strong>, acompanhe pagamentos e pendências.
                 </p>
                 <p>
-                  • Em <strong>Parceiros & Convênios</strong>, confira todos os descontos e benefícios disponíveis para sócios da ACAM.
+                  • Em <strong>Parceiros & Convênios</strong>, veja descontos e benefícios ativos.
                 </p>
               </>
             )}

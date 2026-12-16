@@ -10,15 +10,15 @@ admin.site.register(Configuracao)
 
 @admin.register(UsuarioCustom)
 class UsuarioCustomAdmin(UserAdmin):
-    list_display = ['username', 'email', 'perfil', 'is_staff', 'is_active']
-    search_fields = ['username', 'email']
+    list_display = ['username', 'email', 'perfil', 'cargo_associacao', 'is_staff', 'is_active']
+    search_fields = ['username', 'email', 'cpf', 'telefone', 'cargo_associacao']
     fieldsets = (
         (None, {'fields': ('email', 'password')}),
-        ('Informações Pessoais', {'fields': ('first_name', 'last_name', 'username', 'cpf', 'data_nascimento')}),
+        ('Informações Pessoais', {'fields': ('first_name', 'last_name', 'username', 'cpf', 'telefone', 'data_nascimento')}),
         ('Localização', {'fields': ('cep', 'estado', 'cidade', 'bairro', 'rua', 'numero', 'complemento')}),
         ('Permissões', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
         ('Datas Importantes', {'fields': ('last_login', 'date_joined')}),
-        ('Perfil ACAM', {'fields': ('perfil', 'socio', 'status_solicitacao', 'recusas_count', 'proxima_solicitacao_em')}),
+        ('Perfil ACAM', {'fields': ('perfil', 'cargo_associacao', 'socio', 'status_solicitacao', 'recusas_count', 'proxima_solicitacao_em')}),
     )
     add_fieldsets = (
         (None, {

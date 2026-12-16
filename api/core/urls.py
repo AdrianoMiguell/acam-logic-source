@@ -8,6 +8,7 @@ from .views import (
     MensalidadeViewSet,
     ConfiguracaoViewSet,
     DashboardAssociacaoView,
+    HomePublicoView,
 )
 from .views_auth import (
     RegistroView, MeView, UsuarioViewSet, CustomTokenObtainPairView,

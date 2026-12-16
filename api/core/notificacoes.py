@@ -59,6 +59,7 @@ def enviar_emails_novo_cadastro(novo_usuario) -> None:
                     f"• Nome: {novo_usuario.nome_completo}\n"
                     f"• E-mail: {novo_usuario.email}\n"
                     f"• CPF: {novo_usuario.cpf or 'Não informado'}\n"
+                    f"• Telefone: {novo_usuario.telefone or 'Não informado'}\n"
                     f"• Bairro: {novo_usuario.bairro or 'Não informado'} ({novo_usuario.cidade} - {novo_usuario.estado})\n\n"
                     f"Acesse o painel em Contas & Permissões para validar:\n{settings.FRONTEND_URL}/dashboard\n"
                 ),

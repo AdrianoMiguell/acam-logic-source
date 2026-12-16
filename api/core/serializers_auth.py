@@ -27,6 +27,18 @@ def validar_cpf(valor: str) -> str:
     return f'{digitos[:3]}.{digitos[3:6]}.{digitos[6:9]}-{digitos[9:]}'
 
 
+def validar_telefone(valor: str) -> str:
+    """Valida e formata telefone brasileiro fixo ou celular: (00) 00000-0000."""
+    digitos = re.sub(r'\D', '', valor or '')
+    if len(digitos) in (12, 13) and digitos.startswith('55'):
+        digitos = digitos[2:]
+    if len(digitos) == 11:
+        return f'({digitos[:2]}) {digitos[2:7]}-{digitos[7:]}'
+    if len(digitos) == 10:
+        return f'({digitos[:2]}) {digitos[2:6]}-{digitos[6:]}'
+    raise serializers.ValidationError('Telefone inválido. Informe DDD + número (10 ou 11 dígitos).')
+
+
 def separar_nome(nome_completo: str):
     """'Maria da Silva' -> ('Maria', 'da Silva'). Exige nome e sobrenome."""
     partes = (nome_completo or '').split()
@@ -58,7 +70,15 @@ class DadosPessoaisMixin:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
             raise serializers.ValidationError('Este CPF já está cadastrado.')
+        if self.instance is not None and self.instance.socio_id:
+            if Socio.objects.filter(cpf=cpf).exclude(pk=self.instance.socio_id).exists():
+                raise serializers.ValidationError('Este CPF já pertence a outro cadastro de sócio.')
         return cpf
+
+    def validate_telefone(self, value):
+        if not value:
+            return ''
+        return validar_telefone(value)
 
     def validate_data_nascimento(self, value):
         if value and (value > date.today() or value.year < 1900):
@@ -75,7 +95,7 @@ class DadosPessoaisMixin:
 
 
 CAMPOS_PESSOAIS = [
-    'cpf', 'data_nascimento',
+    'cpf', 'telefone', 'data_nascimento',
     'cep', 'estado', 'cidade', 'bairro', 'rua', 'numero', 'complemento',
 ]
 
@@ -138,6 +158,7 @@ class RegistroSerializer(DadosPessoaisMixin, serializers.ModelSerializer):
     password_confirm = serializers.CharField(write_only=True)
 
     cpf = serializers.CharField(max_length=14)
+    telefone = serializers.CharField(max_length=20)
     data_nascimento = serializers.DateField()
     cep = serializers.CharField(max_length=9)
     bairro = serializers.CharField(max_length=100)
@@ -149,9 +170,9 @@ class RegistroSerializer(DadosPessoaisMixin, serializers.ModelSerializer):
         model = User
         fields = [
             'id', 'nome_completo', 'email', 'password', 'password_confirm',
-            'perfil', 'is_active', *CAMPOS_PESSOAIS,
+            'perfil', 'cargo_associacao', 'is_active', *CAMPOS_PESSOAIS,
         ]
-        read_only_fields = ['id', 'perfil', 'is_active', 'estado', 'cidade']
+        read_only_fields = ['id', 'perfil', 'cargo_associacao', 'is_active', 'estado', 'cidade']
 
     def validate_nome_completo(self, value):
         separar_nome(value)
@@ -171,6 +192,7 @@ class RegistroSerializer(DadosPessoaisMixin, serializers.ModelSerializer):
             last_name=sobrenome,
             username=gerar_username(primeiro),
             perfil='SOCIO',
+            cargo_associacao='Sócio',
             is_active=False,  # em observação até um admin validar
             status_solicitacao='PENDENTE',
         )
@@ -191,7 +213,7 @@ class UsuarioMeSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             'id', 'username', 'first_name', 'last_name', 'nome_completo', 'email',
-            'perfil', 'socio_id', 'socio_nome', 'is_active', 'date_joined',
+            'perfil', 'cargo_associacao', 'socio_id', 'socio_nome', 'is_active', 'date_joined',
             'status_solicitacao', 'recusas_count', 'proxima_solicitacao_em',
             'segundos_para_reenvio', *CAMPOS_PESSOAIS,
         ]
@@ -205,16 +227,18 @@ class UsuarioAutoEdicaoSerializer(DadosPessoaisMixin, serializers.ModelSerialize
     """Edição dos próprios dados pelo usuário logado (perfil/permissões não são editáveis)."""
     nome_completo = serializers.CharField(max_length=300)
     cpf = serializers.CharField(max_length=14)
+    telefone = serializers.CharField(max_length=20, required=False, allow_blank=True)
     data_nascimento = serializers.DateField()
     cep = serializers.CharField(max_length=9)
     bairro = serializers.CharField(max_length=100)
     rua = serializers.CharField(max_length=150)
     numero = serializers.CharField(max_length=10)
     complemento = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    cargo_associacao = serializers.CharField(max_length=120, required=False, allow_blank=True)
 
     class Meta:
         model = User
-        fields = ['nome_completo', 'email', *CAMPOS_PESSOAIS]
+        fields = ['nome_completo', 'email', 'cargo_associacao', *CAMPOS_PESSOAIS]
         read_only_fields = ['estado', 'cidade']
 
     def validate_nome_completo(self, value):
@@ -225,7 +249,15 @@ class UsuarioAutoEdicaoSerializer(DadosPessoaisMixin, serializers.ModelSerialize
         nome = validated_data.pop('nome_completo', None)
         if nome:
             validated_data['first_name'], validated_data['last_name'] = separar_nome(nome)
-        return super().update(instance, validated_data)
+        # Apenas administradores podem editar o próprio cargo/status institucional
+        if instance.perfil != 'ADMIN':
+            validated_data.pop('cargo_associacao', None)
+        elif 'cargo_associacao' in validated_data:
+            cargo_limpo = (validated_data.get('cargo_associacao') or '').strip()
+            validated_data['cargo_associacao'] = cargo_limpo or 'Apenas Administrador'
+        instance = super().update(instance, validated_data)
+        instance.sincronizar_dados_socio()
+        return instance
 
 
 class AlterarSenhaSerializer(serializers.Serializer):
@@ -277,7 +309,7 @@ class UsuarioGerenciamentoSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             'id', 'username', 'first_name', 'last_name', 'nome_completo', 'email',
-            'perfil', 'is_active', 'is_staff', 'socio', 'socio_nome', 'date_joined',
+            'perfil', 'cargo_associacao', 'is_active', 'is_staff', 'socio', 'socio_nome', 'date_joined',
             'status_solicitacao', 'recusas_count', 'proxima_solicitacao_em',
             'segundos_para_reenvio',
             'criar_socio_automatico', 'cpf_socio', 'telefone_socio',
@@ -291,6 +323,9 @@ class UsuarioGerenciamentoSerializer(serializers.ModelSerializer):
 
     def get_socio_nome(self, obj):
         return obj.socio.nome if obj.socio_id else None
+
+    def validate_cargo_associacao(self, value):
+        return (value or '').strip()
 
     def validate_socio(self, socio_obj):
         if socio_obj is not None:
@@ -309,7 +344,7 @@ class UsuarioGerenciamentoSerializer(serializers.ModelSerializer):
             cpf_bruto = (attrs.get('cpf_socio') or self.instance.cpf or '').strip()
             if not cpf_bruto:
                 raise serializers.ValidationError({
-                    'cpf_socio': 'Esta conta ainda não possui CPF. Informe o CPF abaixo para criar a ficha de sócio.'
+                    'cpf_socio': 'Esta conta ainda não possui CPF cadastrado. Informe o CPF para criar o sócio automaticamente.'
                 })
             cpf_formatado = validar_cpf(cpf_bruto)
             existente = Socio.objects.filter(cpf=cpf_formatado).first()
@@ -323,6 +358,10 @@ class UsuarioGerenciamentoSerializer(serializers.ModelSerializer):
                         'cpf_socio': f'Já existe um sócio com este CPF vinculado a {dono.nome_completo}.'
                     })
             attrs['_cpf_socio_formatado'] = cpf_formatado
+
+            tel_extra = (attrs.get('telefone_socio') or '').strip()
+            if tel_extra:
+                attrs['telefone_socio'] = validar_telefone(tel_extra)
         return attrs
 
     def update(self, instance, validated_data):
@@ -334,21 +373,56 @@ class UsuarioGerenciamentoSerializer(serializers.ModelSerializer):
         tinha_socio = instance.socio_id is not None
 
         if criar_auto and cpf_fmt:
-            socio_obj, _ = Socio.objects.get_or_create(
+            # Se a conta legada não tinha CPF ou telefone, preenche na conta também
+            if not instance.cpf and not User.objects.filter(cpf=cpf_fmt).exclude(pk=instance.pk).exists():
+                instance.cpf = cpf_fmt
+                validated_data['cpf'] = cpf_fmt
+            if not instance.telefone and telefone_socio:
+                instance.telefone = telefone_socio
+                validated_data['telefone'] = telefone_socio
+
+            dados_socio = instance.dados_para_socio(telefone_fallback=telefone_socio)
+            socio_obj, created = Socio.objects.get_or_create(
                 cpf=cpf_fmt,
                 defaults={
-                    'nome': instance.nome_completo,
-                    'email': instance.email,
-                    'telefone': telefone_socio or '(87) 00000-0000',
+                    **dados_socio,
                     'status': 'ATIVO',
                 },
             )
+            if not created:
+                # Redireciona/atualiza todos os dados da conta para a ficha de sócio existente
+                for campo, valor in dados_socio.items():
+                    if campo == 'telefone' and valor == 'Não informado' and socio_obj.telefone:
+                        continue
+                    setattr(socio_obj, campo, valor)
+                socio_obj.save()
             validated_data['socio'] = socio_obj
 
         perfil = validated_data.get('perfil', instance.perfil)
         validated_data['is_staff'] = perfil == 'ADMIN'
 
         novo_socio = validated_data.get('socio', instance.socio)
+
+        # Ajusta cargo_associacao padrão caso não tenha sido informado ou esteja vazio
+        if 'cargo_associacao' in validated_data and not validated_data['cargo_associacao']:
+            validated_data['cargo_associacao'] = (
+                'Apenas Administrador' if (perfil == 'ADMIN' and novo_socio is None) else 'Sócio'
+            )
+        elif 'cargo_associacao' not in validated_data:
+            if perfil == 'ADMIN' and instance.perfil != 'ADMIN' and instance.cargo_associacao == 'Sócio' and novo_socio is None:
+                validated_data['cargo_associacao'] = 'Apenas Administrador'
+            elif perfil == 'SOCIO' and instance.cargo_associacao == 'Apenas Administrador':
+                validated_data['cargo_associacao'] = 'Sócio'
+
+        # Se vinculou manualmente a um sócio existente, redireciona dados da conta para o sócio
+        if not criar_auto and novo_socio is not None and novo_socio.pk != instance.socio_id:
+            dados_conta = instance.dados_para_socio(telefone_fallback=novo_socio.telefone)
+            for campo, valor in dados_conta.items():
+                if valor not in ('', None, 'Não informado'):
+                    setattr(novo_socio, campo, valor)
+            if instance.cpf and not Socio.objects.filter(cpf=instance.cpf).exclude(pk=novo_socio.pk).exists():
+                novo_socio.cpf = instance.cpf
+            novo_socio.save()
 
         if perfil == 'ADMIN' or novo_socio is not None:
             validated_data['status_solicitacao'] = 'APROVADO'
