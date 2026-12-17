@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.utils import timezone
 from rest_framework import viewsets, status
 from rest_framework.views import APIView
@@ -91,22 +92,119 @@ class ConfiguracaoViewSet(viewsets.ModelViewSet):
                 return Response({"detail": f"Configuração '{chave}' não encontrada."}, status=status.HTTP_404_NOT_FOUND)
         
         elif request.method == 'POST':
+            if 'valor' not in request.data:
+                return Response({"detail": "O campo 'valor' é obrigatório."}, status=status.HTTP_400_BAD_REQUEST)
             valor = request.data.get('valor')
+            valor_str = '' if valor is None else str(valor)
             nome = request.data.get('nome', '')
             descricao = request.data.get('descricao', '')
-            if valor is None:
-                return Response({"detail": "O campo 'valor' é obrigatório."}, status=status.HTTP_400_BAD_REQUEST)
-            
+
             config, created = Configuracao.objects.update_or_create(
                 chave=chave,
                 defaults={
-                    'valor': str(valor),
+                    'valor': valor_str,
                     'nome': nome or chave,
-                    'descricao': descricao
-                }
+                    'descricao': descricao,
+                },
             )
-            return Response(self.get_serializer(config).data, status=status.HTTP_200_OK if not created else status.HTTP_201_CREATED)
+            return Response(
+                self.get_serializer(config).data,
+                status=status.HTTP_200_OK if not created else status.HTTP_201_CREATED,
+            )
 
+    @action(detail=False, methods=['post'], url_path='lote')
+    def salvar_lote(self, request):
+        """Salva múltiplas configurações em uma única transação atômica (evita lock concorrente no SQLite)."""
+        itens = request.data.get('itens')
+        if not isinstance(itens, list) or not itens:
+            return Response(
+                {"detail": "Envie uma lista não vazia em 'itens'."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        salvos = []
+        with transaction.atomic():
+            for item in itens:
+                if not isinstance(item, dict):
+                    continue
+                chave = str(item.get('chave') or '').strip().lower()
+                if not chave:
+                    continue
+                valor = item.get('valor')
+                valor_str = '' if valor is None else str(valor)
+                nome = str(item.get('nome') or chave).strip() or chave
+                descricao = str(item.get('descricao') or '').strip()
+
+                cfg, _ = Configuracao.objects.update_or_create(
+                    chave=chave,
+                    defaults={
+                        'valor': valor_str,
+                        'nome': nome,
+                        'descricao': descricao,
+                    },
+                )
+                salvos.append(cfg)
+
+        return Response(self.get_serializer(salvos, many=True).data, status=status.HTTP_200_OK)
+
+
+
+def _montar_sobre_associacao():
+    nome_cfg = (
+        Configuracao.objects.filter(chave="nome_institucional")
+        .values_list("valor", flat=True)
+        .first()
+    )
+    return {
+        "nome": (nome_cfg or "").strip() or "Associação Comunitária da Agrovila Massangano",
+        "missao": "Promover o bem-estar, integração e o desenvolvimento socioeconômico dos moradores da Agrovila Massangano.",
+        "missão": "Promover o bem-estar, integração e o desenvolvimento socioeconômico dos moradores da Agrovila Massangano.",
+        "localizacao": "Agrovila Massangano, Petrolina - PE",
+        "total_parceiros_medicos": Parceiro.objects.count(),
+    }
+
+
+class HomePublicoView(APIView):
+    """Resumo público e seguro (sem dados sensíveis) exibido na página inicial."""
+    permission_classes = [AllowAny]
+
+    def get(self, request, format=None):
+        agora = timezone.now()
+        total_socios = Socio.objects.count()
+        socios_ativos = Socio.objects.filter(status='ATIVO').count()
+        novos_mes = Socio.objects.filter(
+            data_cadastro__year=agora.year,
+            data_cadastro__month=agora.month,
+        ).count()
+        taxa = round((socios_ativos / total_socios * 100), 1) if total_socios > 0 else 0
+
+        parceiros_qs = Parceiro.objects.prefetch_related('beneficios').all()[:6]
+        parceiros_publicos = [
+            {
+                "id": p.id,
+                "nome_empresa": p.nome_empresa,
+                "ramo_atividade": p.ramo_atividade,
+                "beneficios": [b.descricao for b in p.beneficios.all()[:3]],
+            }
+            for p in parceiros_qs
+        ]
+
+        return Response(
+            {
+                "socios_indicadores": {
+                    "total": total_socios,
+                    "ativos": socios_ativos,
+                },
+                "metricas_comunidade": {
+                    "novos_socios_este_mes": novos_mes,
+                    "taxa_adesao_ativa_percentual": taxa,
+                },
+                "total_beneficios": Beneficio.objects.count(),
+                "sobre": _montar_sobre_associacao(),
+                "parceiros": parceiros_publicos,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 # Endpoint Customizado para o Dashboard de Apresentação
@@ -114,19 +212,17 @@ class DashboardAssociacaoView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, format=None):
-        sobre_associacao = {
-            "nome": "Associação Comunitária da Agrovila Massangano",
-            "missao": "Promover o bem-estar, integração e o desenvolvimento socioeconômico dos moradores da Agrovila Massangano.",
-            "missão": "Promover o bem-estar, integração e o desenvolvimento socioeconômico dos moradores da Agrovila Massangano.",
-            "localizacao": "Agrovila Massangano, Petrolina - PE",
-            "total_parceiros_medicos": Parceiro.objects.count()
-        }
+        sobre_associacao = _montar_sobre_associacao()
 
         if is_admin_user(request.user):
+            agora = timezone.now()
             total_socios = Socio.objects.count()
             socios_ativos = Socio.objects.filter(status='ATIVO').count()
             media_comunidade = {
-                "novos_socios_este_mes": Socio.objects.filter(data_cadastro__month=10).count(),
+                "novos_socios_este_mes": Socio.objects.filter(
+                    data_cadastro__year=agora.year,
+                    data_cadastro__month=agora.month,
+                ).count(),
                 "taxa_adesao_ativa_percentual": round((socios_ativos / total_socios * 100), 2) if total_socios > 0 else 0
             }
             dados_dashboard = {

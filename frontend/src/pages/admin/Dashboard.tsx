@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "@/contexts/AuthContext";
+import { normalizarCargoAssociacao } from "@/types/usuario";
 import { VisaoGeralAdmin } from "@/components/VisaoGeralAdmin";
 import { ListaSocios } from "@/components/ListaSocios";
 import { GestaoMensalidades } from "@/components/GestaoMensalidades";
@@ -207,7 +208,7 @@ export function Dashboard({
                   <User className="w-2.5 h-2.5 shrink-0" />
                 )}
                 <span className="truncate">
-                  {usuario?.cargo_associacao || (isAdmin ? "Administrador" : "Sócio")}
+                  {normalizarCargoAssociacao(usuario?.cargo_associacao)}
                 </span>
               </span>
             </div>

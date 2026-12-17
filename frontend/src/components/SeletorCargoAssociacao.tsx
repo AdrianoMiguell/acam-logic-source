@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { OPCOES_CARGO_ASSOCIACAO, VALOR_CARGO_OUTROS } from "@/types/usuario";
+import {
+  OPCOES_CARGO_ASSOCIACAO,
+  VALOR_CARGO_OUTROS,
+  normalizarCargoAssociacao,
+} from "@/types/usuario";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { HelpTip } from "@/components/ui/help-tip";
@@ -25,16 +29,17 @@ export function SeletorCargoAssociacao({
   label = "Status / Função na Associação",
   ajuda,
 }: SeletorCargoAssociacaoProps) {
-  const inicialOutros = Boolean(valor && !ehCargoPadrao(valor));
+  const valorNormalizado = valor ? normalizarCargoAssociacao(valor) : "Membro";
+  const inicialOutros = Boolean(valor && !ehCargoPadrao(valorNormalizado));
   const [modoOutros, setModoOutros] = useState<boolean>(inicialOutros);
-  const [textoOutros, setTextoOutros] = useState<string>(inicialOutros ? valor : "");
+  const [textoOutros, setTextoOutros] = useState<string>(inicialOutros ? valorNormalizado : "");
 
-  const usarOutros = modoOutros || Boolean(valor && !ehCargoPadrao(valor));
+  const usarOutros = modoOutros || Boolean(valor && !ehCargoPadrao(valorNormalizado));
   const valorSelect = usarOutros
     ? VALOR_CARGO_OUTROS
-    : valor && ehCargoPadrao(valor)
-      ? valor
-      : "Sócio";
+    : ehCargoPadrao(valorNormalizado)
+      ? valorNormalizado
+      : "Membro";
 
   const handleSelectChange = (selecionado: string) => {
     if (selecionado === VALOR_CARGO_OUTROS) {
@@ -87,7 +92,7 @@ export function SeletorCargoAssociacao({
             id={`${id}-outros`}
             name="cargo_associacao_personalizado"
             placeholder="Ex: Responsável por eventos, Coordenador de esportes..."
-            value={usarOutros && !modoOutros ? valor : textoOutros}
+            value={usarOutros && !modoOutros ? valorNormalizado : textoOutros}
             disabled={disabled}
             required
             maxLength={120}

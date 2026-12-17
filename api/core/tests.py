@@ -250,7 +250,7 @@ class CadastroEAprovacaoTests(TestCase):
         self.assertRegex(novo.username, r"^novo\d{4,}$")
         self.assertEqual(novo.cpf, "529.982.247-25")
         self.assertEqual(novo.telefone, "(87) 99911-2233")
-        self.assertEqual(novo.cargo_associacao, "Sócio")
+        self.assertEqual(novo.cargo_associacao, "Membro")
         self.assertEqual(novo.cep, "56300-000")
 
         novo_id = res_reg.data["id"]
@@ -623,3 +623,25 @@ class RecusaVinculoECooldownTests(TestCase):
         socio_criado.refresh_from_db()
         self.assertEqual(socio_criado.telefone, "(87) 98800-1122")
         self.assertEqual(socio_criado.rua, "Avenida Nova")
+
+    def test_salvar_configuracoes_contato_lote_e_mapa_publico(self):
+        self.client.force_authenticate(user=self.admin)
+        res = self.client.post(
+            "/api/configuracoes/lote/",
+            {
+                "itens": [
+                    {"chave": "contato_email", "valor": "organizacao@acam.com", "nome": "E-mail de Contato (Home)"},
+                    {"chave": "contato_telefone", "valor": "(87) 92304-2931", "nome": "Telefone / WhatsApp de Contato (Home)"},
+                    {"chave": "contato_endereco", "valor": "Rua Principal - Massangano, PE", "nome": "Endereço de Contato (Home)"},
+                ]
+            },
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK, res.data)
+
+        self.client.force_authenticate(user=None)
+        mapa = self.client.get("/api/configuracoes/mapa/")
+        self.assertEqual(mapa.status_code, status.HTTP_200_OK)
+        self.assertEqual(mapa.data["contato_email"], "organizacao@acam.com")
+        self.assertEqual(mapa.data["contato_telefone"], "(87) 92304-2931")
+        self.assertEqual(mapa.data["contato_endereco"], "Rua Principal - Massangano, PE")

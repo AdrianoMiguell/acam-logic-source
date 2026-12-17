@@ -28,6 +28,7 @@ router.register(r'configuracoes', ConfiguracaoViewSet, basename='configuracao')
 urlpatterns = [
     path('', include(router.urls)),
     path('dashboard/', DashboardAssociacaoView.as_view(), name='dashboard-associacao'),
+    path('publico/resumo/', HomePublicoView.as_view(), name='home-publico'),
     # Auth endpoints
     path('auth/login/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),

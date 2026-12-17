@@ -1,6 +1,10 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import api from "@/services/api";
-import type { UsuarioSistema, UsuarioGerenciamentoUpdate } from "@/types/usuario";
+import {
+  normalizarCargoAssociacao,
+  type UsuarioSistema,
+  type UsuarioGerenciamentoUpdate,
+} from "@/types/usuario";
 import { useAuth } from "@/contexts/AuthContext";
 import { ModalEditarUsuario } from "./ModalEditarUsuario";
 import { PerfilUsuario } from "./PerfilUsuario";
@@ -396,8 +400,7 @@ export function ListaUsuarios({
                             )}
                             <span className="inline-flex items-center gap-1 rounded bg-amber-50/80 px-1.5 py-0.5 text-[10.5px] font-medium text-amber-900 border border-amber-200/80">
                               <Award className="h-2.5 w-2.5 text-amber-600 shrink-0" />
-                              {u.cargo_associacao ||
-                                (u.perfil === "ADMIN" && !u.socio ? "Apenas Admin" : "Sócio")}
+                              {normalizarCargoAssociacao(u.cargo_associacao)}
                             </span>
                           </div>
                         </td>
@@ -410,9 +413,7 @@ export function ListaUsuarios({
                             </span>
                           ) : u.perfil === "ADMIN" ? (
                             <span className="text-[11px] text-gray-500">
-                              {u.cargo_associacao === "Administrador" || !u.cargo_associacao
-                                ? "Gestão administrativa"
-                                : "Gestor (sem ficha)"}
+                              Sem ficha de sócio
                             </span>
                           ) : u.status_solicitacao === "RECUSADO" ? (
                             <div className="space-y-0.5">

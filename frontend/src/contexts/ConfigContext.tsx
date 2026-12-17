@@ -52,6 +52,9 @@ interface ConfigContextData {
     valor: string;
     descricao?: string;
   }) => Promise<ConfiguracaoItem>;
+  salvarConfiguracoesLote: (
+    itens: { chave: string; nome: string; valor: string; descricao?: string }[]
+  ) => Promise<ConfiguracaoItem[]>;
   removerConfiguracao: (id: number) => Promise<void>;
   recarregarConfigs: () => Promise<void>;
 }
@@ -130,7 +133,10 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     if (dados.id) {
       res = await api.put<ConfiguracaoItem>(`configuracoes/${dados.id}/`, dados);
     } else {
-      res = await api.post<ConfiguracaoItem>('configuracoes/', dados);
+      res = await api.post<ConfiguracaoItem>(
+        `configuracoes/chave/${encodeURIComponent(dados.chave)}/`,
+        dados
+      );
     }
 
     const itemSalvo = res.data;
@@ -144,6 +150,14 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
 
     await recarregarConfigs();
     return itemSalvo;
+  };
+
+  const salvarConfiguracoesLote = async (
+    itens: { chave: string; nome: string; valor: string; descricao?: string }[]
+  ): Promise<ConfiguracaoItem[]> => {
+    const res = await api.post<ConfiguracaoItem[]>('configuracoes/lote/', { itens });
+    await recarregarConfigs();
+    return res.data;
   };
 
   const removerConfiguracao = async (id: number) => {
@@ -161,6 +175,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
         carregando,
         mudarTema,
         salvarConfiguracao,
+        salvarConfiguracoesLote,
         removerConfiguracao,
         recarregarConfigs,
       }}

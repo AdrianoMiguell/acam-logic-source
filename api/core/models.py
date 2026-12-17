@@ -104,12 +104,11 @@ class UsuarioCustom(AbstractUser):
         ('RECUSADO', 'Recusado / Desvinculado'),
     ]
     CARGOS_PADRAO_ASSOCIACAO = [
-        'Sócio',
-        'Apenas Administrador',
-        'Diretor(a)',
-        'Vice-Diretor(a)',
+        'Membro',
         'Presidente',
         'Vice-Presidente',
+        'Diretor(a)',
+        'Vice-Diretor(a)',
         'Secretário(a)',
         'Tesoureiro(a)',
         'Conselheiro(a)',
@@ -120,8 +119,8 @@ class UsuarioCustom(AbstractUser):
         'Status / Função na associação',
         max_length=120,
         blank=True,
-        default='Sócio',
-        help_text='Papel na associação (ex: Sócio, Apenas Administrador, Diretor(a), Responsável por...)',
+        default='Membro',
+        help_text='Papel na associação (ex: Membro, Presidente, Diretor(a), Responsável por...)',
     )
     socio = models.OneToOneField(
         Socio,

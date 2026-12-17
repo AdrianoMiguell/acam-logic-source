@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { UsuarioSistema } from "@/types/usuario";
+import { normalizarCargoAssociacao, type UsuarioSistema } from "@/types/usuario";
 import {
   calcularIdade,
   diasParaAniversario,
@@ -91,12 +91,10 @@ export function PerfilUsuario({ dados, compacto = false }: { dados: PerfilDados;
                 {ehAdmin ? <Shield className="w-2.5 h-2.5" /> : <User className="w-2.5 h-2.5" />}
                 {ehAdmin ? "Administrador" : "Sócio"}
               </span>
-              {dados.cargo_associacao && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-300/25 border border-white/25 px-2 py-0.5 text-[10.5px] font-semibold text-white">
-                  <Award className="w-2.5 h-2.5" />
-                  {dados.cargo_associacao}
-                </span>
-              )}
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-300/25 border border-white/25 px-2 py-0.5 text-[10.5px] font-semibold text-white">
+                <Award className="w-2.5 h-2.5" />
+                {normalizarCargoAssociacao(dados.cargo_associacao)}
+              </span>
               {dados.is_active !== undefined && (
                 <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${dados.is_active ? "bg-emerald-400/30" : "bg-amber-300/40"}`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${dados.is_active ? "bg-emerald-300" : "bg-amber-300"}`} />

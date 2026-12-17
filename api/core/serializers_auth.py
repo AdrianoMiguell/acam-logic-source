@@ -192,7 +192,7 @@ class RegistroSerializer(DadosPessoaisMixin, serializers.ModelSerializer):
             last_name=sobrenome,
             username=gerar_username(primeiro),
             perfil='SOCIO',
-            cargo_associacao='Sócio',
+            cargo_associacao='Membro',
             is_active=False,  # em observação até um admin validar
             status_solicitacao='PENDENTE',
         )
@@ -254,7 +254,9 @@ class UsuarioAutoEdicaoSerializer(DadosPessoaisMixin, serializers.ModelSerialize
             validated_data.pop('cargo_associacao', None)
         elif 'cargo_associacao' in validated_data:
             cargo_limpo = (validated_data.get('cargo_associacao') or '').strip()
-            validated_data['cargo_associacao'] = cargo_limpo or 'Apenas Administrador'
+            if cargo_limpo in ('', 'Apenas Administrador', 'Apenas Admin', 'Administrador', 'Sócio'):
+                cargo_limpo = 'Membro'
+            validated_data['cargo_associacao'] = cargo_limpo
         instance = super().update(instance, validated_data)
         instance.sincronizar_dados_socio()
         return instance
@@ -403,16 +405,13 @@ class UsuarioGerenciamentoSerializer(serializers.ModelSerializer):
 
         novo_socio = validated_data.get('socio', instance.socio)
 
-        # Ajusta cargo_associacao padrão caso não tenha sido informado ou esteja vazio
-        if 'cargo_associacao' in validated_data and not validated_data['cargo_associacao']:
-            validated_data['cargo_associacao'] = (
-                'Apenas Administrador' if (perfil == 'ADMIN' and novo_socio is None) else 'Sócio'
-            )
-        elif 'cargo_associacao' not in validated_data:
-            if perfil == 'ADMIN' and instance.perfil != 'ADMIN' and instance.cargo_associacao == 'Sócio' and novo_socio is None:
-                validated_data['cargo_associacao'] = 'Apenas Administrador'
-            elif perfil == 'SOCIO' and instance.cargo_associacao == 'Apenas Administrador':
-                validated_data['cargo_associacao'] = 'Sócio'
+        # Ajusta cargo_associacao padrão para 'Membro' caso vazio ou com rótulos legados
+        cargos_legados = ('', 'Apenas Administrador', 'Apenas Admin', 'Administrador', 'Sócio')
+        if 'cargo_associacao' in validated_data:
+            if validated_data['cargo_associacao'] in cargos_legados:
+                validated_data['cargo_associacao'] = 'Membro'
+        elif instance.cargo_associacao in cargos_legados:
+            validated_data['cargo_associacao'] = 'Membro'
 
         # Se vinculou manualmente a um sócio existente, redireciona dados da conta para o sócio
         if not criar_auto and novo_socio is not None and novo_socio.pk != instance.socio_id:

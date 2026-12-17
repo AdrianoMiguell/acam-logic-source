@@ -1,12 +1,11 @@
 export type StatusSolicitacao = "PENDENTE" | "APROVADO" | "RECUSADO";
 
 export const OPCOES_CARGO_ASSOCIACAO = [
-  "Sócio",
-  "Administrador",
-  "Diretor(a)",
-  "Vice-Diretor(a)",
+  "Membro",
   "Presidente",
   "Vice-Presidente",
+  "Diretor(a)",
+  "Vice-Diretor(a)",
   "Secretário(a)",
   "Tesoureiro(a)",
   "Conselheiro(a)",
@@ -14,6 +13,26 @@ export const OPCOES_CARGO_ASSOCIACAO = [
 ] as const;
 
 export const VALOR_CARGO_OUTROS = "__OUTROS__";
+
+const CARGOS_LEGADOS_GENERICOS = new Set([
+  "",
+  "Apenas Administrador",
+  "Apenas Admin",
+  "Administrador",
+  "Sócio",
+]);
+
+/**
+ * Unifica rótulos genéricos antigos ("Sócio", "Apenas Administrador", "Administrador")
+ * para "Membro", preservando cargos específicos (Presidente, Diretor, Outros, etc.).
+ */
+export function normalizarCargoAssociacao(cargo?: string | null): string {
+  const limpo = (cargo || "").trim();
+  if (CARGOS_LEGADOS_GENERICOS.has(limpo)) {
+    return "Membro";
+  }
+  return limpo;
+}
 
 export interface DadosPessoais {
   cpf?: string | null;

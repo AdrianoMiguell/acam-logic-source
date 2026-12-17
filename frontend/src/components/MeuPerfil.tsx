@@ -1,6 +1,7 @@
 import { useState } from "react";
 import api from "@/services/api";
 import { useAuth } from "@/contexts/AuthContext";
+import { normalizarCargoAssociacao } from "@/types/usuario";
 import { PerfilUsuario } from "@/components/PerfilUsuario";
 import { SeletorCargoAssociacao } from "@/components/SeletorCargoAssociacao";
 import { Button } from "@/components/ui/button";
@@ -74,7 +75,7 @@ export function MeuPerfil() {
       numero: usuario.numero || "",
       complemento: usuario.complemento || "",
       bairro: usuario.bairro || "",
-      cargo_associacao: usuario.cargo_associacao || (usuario.perfil === "ADMIN" ? "Administrador" : "Sócio"),
+      cargo_associacao: normalizarCargoAssociacao(usuario.cargo_associacao),
     });
     setErros({});
     setMsg(null);

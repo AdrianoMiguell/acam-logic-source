@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from "react";
 import api from "@/services/api";
 import { useAuth } from "@/contexts/AuthContext";
-import type { UsuarioSistema, UsuarioGerenciamentoUpdate } from "@/types/usuario";
+import {
+  normalizarCargoAssociacao,
+  type UsuarioSistema,
+  type UsuarioGerenciamentoUpdate,
+} from "@/types/usuario";
 import type { Socio } from "@/types/socio";
 import { mascararCpf, mascararTelefone, enderecoEmLinha } from "@/lib/formatters";
 import { SeletorCargoAssociacao } from "@/components/SeletorCargoAssociacao";
@@ -53,8 +57,7 @@ function ModalEditarUsuarioConteudo({
 
   const [perfil, setPerfil] = useState<"ADMIN" | "SOCIO">(usuario.perfil);
   const [cargoAssociacao, setCargoAssociacao] = useState<string>(
-    usuario.cargo_associacao ||
-      (usuario.perfil === "ADMIN" && !usuario.socio ? "Administrador" : "Sócio")
+    normalizarCargoAssociacao(usuario.cargo_associacao)
   );
   const [isActive, setIsActive] = useState<boolean>(
     !usuario.is_active && usuario.status_solicitacao === "PENDENTE" ? true : usuario.is_active
@@ -113,26 +116,15 @@ function ModalEditarUsuarioConteudo({
 
   const handlePerfilChange = (novoPerfil: "ADMIN" | "SOCIO") => {
     setPerfil(novoPerfil);
-    if (novoPerfil === "ADMIN") {
-      if (cargoAssociacao === "Sócio" && !usuario.socio) {
-        setCargoAssociacao("Administrador");
-        setModoVinculo("nenhum");
-      }
-    } else {
-      if (cargoAssociacao === "Administrador") {
-        setCargoAssociacao("Sócio");
-      }
-      if (modoVinculo === "nenhum") {
-        setModoVinculo(usuario.socio ? "existente" : "criar_auto");
-      }
+    if (novoPerfil === "ADMIN" && !usuario.socio) {
+      setModoVinculo("nenhum");
+    } else if (novoPerfil === "SOCIO" && modoVinculo === "nenhum") {
+      setModoVinculo(usuario.socio ? "existente" : "criar_auto");
     }
   };
 
   const handleCargoChange = (novoCargo: string) => {
     setCargoAssociacao(novoCargo);
-    if (novoCargo === "Administrador") {
-      setModoVinculo("nenhum");
-    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -158,7 +150,7 @@ function ModalEditarUsuarioConteudo({
         is_active: isActive,
       };
 
-      if (cargoFinal === "Administrador" || modoVinculo === "nenhum") {
+      if (modoVinculo === "nenhum") {
         payload.socio = null;
       } else if (modoVinculo === "criar_auto") {
         payload.criar_socio_automatico = true;
@@ -281,16 +273,11 @@ function ModalEditarUsuarioConteudo({
             valor={cargoAssociacao}
             onChange={handleCargoChange}
             label="Status / Função na Associação"
-            ajuda="Identifica o que esta conta representa na ACAM (ex: Sócio, Diretor, Apenas Admin ou Outros)."
+            ajuda="Identifica o papel na ACAM (Membro como status padrão para todos, ou cargos específicos como Presidente, Diretor, Tesoureiro e Outros)."
           />
 
           {/* Opções de vínculo com sócio */}
-          {cargoAssociacao === "Administrador" ? (
-            <div className="rounded-lg border border-purple-200 bg-purple-50/50 px-3 py-2 text-xs text-purple-800">
-              Conta marcada como <strong>Administrador</strong> (sem ficha de sócio).
-            </div>
-          ) : (
-            <div className="space-y-1.5">
+          <div className="space-y-1.5">
               <div className="flex items-center gap-1.5">
                 <Label className="text-xs font-semibold text-ink">
                   Vínculo com Cadastro de Sócio
@@ -471,7 +458,6 @@ function ModalEditarUsuarioConteudo({
                 </div>
               </div>
             </div>
-          )}
 
           {/* Switch de Ativação da Conta */}
           <div className="rounded-lg border border-gray-200 bg-gray-50/70 px-3 py-2">

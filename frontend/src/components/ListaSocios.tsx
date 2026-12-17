@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import api from "../services/api";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Socio } from "../types/socio";
+import { normalizarCargoAssociacao } from "@/types/usuario";
 import { mascararCpf, mascararTelefone } from "@/lib/formatters";
 import { EVENTO_USUARIOS_ATUALIZADOS } from "./NotificacoesAdmin";
 import { Button } from "@/components/ui/button";
@@ -389,7 +390,7 @@ export function ListaSocios() {
                               {s.usuario_vinculado_cargo && (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-1.5 py-0.2 text-[10px] font-semibold text-amber-900">
                                   <Award className="w-2.5 h-2.5 text-amber-600" />
-                                  {s.usuario_vinculado_cargo}
+                                  {normalizarCargoAssociacao(s.usuario_vinculado_cargo)}
                                 </span>
                               )}
                             </div>

@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import api from "@/services/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useConfig } from "@/contexts/ConfigContext";
@@ -32,6 +32,9 @@ import {
   Mail,
   Send,
   Bell,
+  Phone,
+  MapPin,
+  Save,
 } from "lucide-react";
 
 export function GestaoConfiguracoes() {
@@ -42,6 +45,7 @@ export function GestaoConfiguracoes() {
     temasDisponiveis,
     mudarTema,
     salvarConfiguracao,
+    salvarConfiguracoesLote,
     removerConfiguracao,
     recarregarConfigs,
     carregando,
@@ -49,7 +53,21 @@ export function GestaoConfiguracoes() {
   const { usuario } = useAuth();
 
   // Estados locais
-  const [abaAtiva, setAbaAtiva] = useState<"temas" | "notificacoes" | "chaves">("temas");
+  const [abaAtiva, setAbaAtiva] = useState<"temas" | "contato" | "notificacoes" | "chaves">("temas");
+  const [contatoEmail, setContatoEmail] = useState(configuracoes.contato_email ?? "");
+  const [contatoTelefone, setContatoTelefone] = useState(configuracoes.contato_telefone ?? "");
+  const [contatoEndereco, setContatoEndereco] = useState(configuracoes.contato_endereco ?? "");
+  const [salvandoContato, setSalvandoContato] = useState(false);
+
+  useEffect(() => {
+    setContatoEmail(configuracoes.contato_email ?? "");
+    setContatoTelefone(configuracoes.contato_telefone ?? "");
+    setContatoEndereco(configuracoes.contato_endereco ?? "");
+  }, [
+    configuracoes.contato_email,
+    configuracoes.contato_telefone,
+    configuracoes.contato_endereco,
+  ]);
   const [emailTeste, setEmailTeste] = useState(usuario?.email || "");
   const [enviandoTeste, setEnviandoTeste] = useState(false);
   const [busca, setBusca] = useState("");
@@ -90,11 +108,13 @@ export function GestaoConfiguracoes() {
 
   const handleSalvarConfig = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formChave.trim()) {
+    const chaveLimpa = formChave.trim().toLowerCase().replace(/\s+/g, "_");
+    if (!chaveLimpa) {
       mostrarFeedback("erro", "A chave da configuração é obrigatória.");
       return;
     }
-    if (formValor === undefined || formValor === null || formValor === "") {
+    const aceitaVazio = chaveLimpa.startsWith("contato_");
+    if (!aceitaVazio && (formValor === undefined || formValor === null || formValor === "")) {
       mostrarFeedback("erro", "O valor da configuração não pode estar vazio.");
       return;
     }
@@ -103,9 +123,9 @@ export function GestaoConfiguracoes() {
     try {
       await salvarConfiguracao({
         id: configEmEdicao?.id,
-        chave: formChave.trim().toLowerCase().replace(/\s+/g, "_"),
-        nome: formNome.trim() || formChave.trim(),
-        valor: formValor,
+        chave: chaveLimpa,
+        nome: formNome.trim() || chaveLimpa,
+        valor: formValor ?? "",
         descricao: formDescricao.trim(),
       });
       mostrarFeedback(
@@ -163,6 +183,41 @@ export function GestaoConfiguracoes() {
       );
     } catch {
       mostrarFeedback("erro", "Não foi possível atualizar a configuração de notificação.");
+    }
+  };
+
+  const salvarDadosContato = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSalvandoContato(true);
+    try {
+      await salvarConfiguracoesLote([
+        {
+          chave: "contato_email",
+          valor: contatoEmail.trim(),
+          nome: "E-mail de Contato (Home)",
+          descricao: "E-mail institucional exibido na seção de contato da página inicial.",
+        },
+        {
+          chave: "contato_telefone",
+          valor: contatoTelefone.trim(),
+          nome: "Telefone / WhatsApp de Contato (Home)",
+          descricao: "Telefone ou WhatsApp institucional exibido na página inicial.",
+        },
+        {
+          chave: "contato_endereco",
+          valor: contatoEndereco.trim(),
+          nome: "Endereço de Contato (Home)",
+          descricao: "Endereço físico da associação exibido na página inicial.",
+        },
+      ]);
+      mostrarFeedback("sucesso", "Dados de contato da página inicial salvos com sucesso!");
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
+        "Não foi possível salvar os dados de contato.";
+      mostrarFeedback("erro", msg);
+    } finally {
+      setSalvandoContato(false);
     }
   };
 
@@ -238,6 +293,18 @@ export function GestaoConfiguracoes() {
           </button>
           <button
             type="button"
+            onClick={() => setAbaAtiva("contato")}
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+              abaAtiva === "contato"
+                ? "bg-white text-brand shadow-xs"
+                : "text-muted hover:text-ink hover:bg-white/50"
+            }`}
+          >
+            <Phone className="w-3.5 h-3.5" />
+            <span>Contato (Home)</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setAbaAtiva("notificacoes")}
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
               abaAtiva === "notificacoes"
@@ -262,6 +329,77 @@ export function GestaoConfiguracoes() {
           </button>
         </div>
       </div>
+
+      {/* ABA: CONTATO PÚBLICO DA HOME */}
+      {abaAtiva === "contato" && (
+        <Card className="py-0 gap-0 border-gray-200/80 bg-white shadow-xs max-w-2xl">
+          <CardHeader className="px-4 py-2.5 border-b border-gray-100">
+            <CardTitle className="text-sm font-bold text-ink flex items-center gap-1.5">
+              <Phone className="w-3.5 h-3.5 text-brand" />
+              <span>Canais de Contato da Página Inicial</span>
+              <HelpTip content="Estes dados aparecem publicamente na seção 'Fale Conosco' da Home. Deixe em branco qualquer campo que não deseje exibir." />
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-4 py-3">
+            <form onSubmit={salvarDadosContato} className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label htmlFor="cfg-contato-email" className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                    <Mail className="w-3.5 h-3.5 text-brand" /> E-mail Institucional
+                  </Label>
+                  <Input
+                    id="cfg-contato-email"
+                    type="email"
+                    placeholder="Ex: contato@acam.org.br"
+                    value={contatoEmail}
+                    onChange={(e) => setContatoEmail(e.target.value)}
+                    className="h-8 text-xs"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <Label htmlFor="cfg-contato-tel" className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                    <Phone className="w-3.5 h-3.5 text-forest" /> Telefone / WhatsApp
+                  </Label>
+                  <Input
+                    id="cfg-contato-tel"
+                    type="tel"
+                    placeholder="Ex: (87) 98888-0000"
+                    value={contatoTelefone}
+                    onChange={(e) => setContatoTelefone(e.target.value)}
+                    className="h-8 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <Label htmlFor="cfg-contato-end" className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-brand" /> Endereço Físico
+                </Label>
+                <Input
+                  id="cfg-contato-end"
+                  placeholder="Ex: Rua Principal, S/N — Agrovila Massangano, Petrolina - PE"
+                  value={contatoEndereco}
+                  onChange={(e) => setContatoEndereco(e.target.value)}
+                  className="h-8 text-xs"
+                />
+              </div>
+
+              <div className="flex justify-end pt-1">
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={salvandoContato}
+                  className="h-8 text-xs font-semibold bg-brand text-white hover:bg-brand/85"
+                >
+                  <Save className="w-3.5 h-3.5 mr-1.5" />
+                  {salvandoContato ? "Salvando..." : "Salvar Contato da Home"}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
 
       {/* ABA: NOTIFICAÇÕES POR E-MAIL & TESTE */}
       {abaAtiva === "notificacoes" && (
@@ -738,11 +876,11 @@ export function GestaoConfiguracoes() {
                 </Label>
                 <HelpTip content="Aceita texto simples, número, booleano (true/false) ou JSON." />
               </div>
-              <textarea
+                <textarea
                 placeholder="ex: true, 150, padrao ou texto"
                 value={formValor}
                 onChange={(e) => setFormValor(e.target.value)}
-                required
+                required={!formChave.trim().toLowerCase().startsWith("contato_")}
                 rows={2}
                 className="w-full text-xs font-mono p-2 rounded-md border border-brand-light focus:outline-none focus:ring-1 focus:ring-brand"
               />
